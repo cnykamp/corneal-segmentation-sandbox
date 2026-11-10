@@ -1,0 +1,11 @@
+__pycache__/
+.venv/
+.env*
+inputs/
+outputs/
+reports/
+*.tif
+*.tiff
+*.png
+*.jpg
+*.zip

@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "dataset": {
+    "id": "dataset-public-cornea-cells-candidate",
+    "title": "U-Net Segmentation — Cornea Cells",
+    "repository": "https://github.com/svdeepak99/U-Net_Segmentation-Cornea_Cells",
+    "repository_license": "MIT",
+    "approval_status": "approved-by-caleb-for-continued-pilot-use",
+    "approval_date": "2026-09-13",
+    "caveat": "Approval is limited to public-data pilot work. Original image provenance, representativeness, and suitability beyond the pilot remain unresolved."
+  },
+  "label_definition": {
+    "1": "cell boundary",
+    "2": "cell interior",
+    "3": "background or excluded region"
+  },
+  "configurations": [
+    "baseline",
+    "contrast",
+    "contrast_median",
+    "contrast_median_t085",
+    "contrast_median_t115"
+  ],
+  "files": [
+    {
+      "name": "corneacrop-1-12-1.tif",
+      "split": "development",
+      "image_source_url": "https://raw.githubusercontent.com/svdeepak99/U-Net_Segmentation-Cornea_Cells/main/dataset/corneacrop-1-12-1.tif",
+      "label_source_url": "https://raw.githubusercontent.com/svdeepak99/U-Net_Segmentation-Cornea_Cells/main/labels/corneacrop-1-12-1.tif",
+      "image_sha256": "041d2aaf246717801e0e05659aff49f325dd949fad6911452b7dc871254ee2d3",
+      "label_sha256": "5fda1c6a46ee858b5f26e2caa0b1c13fd63fb8ae093024b192bcafc1c51dd075"
+    },
+    {
+      "name": "corneacrop-1-3-1.tif",
+      "split": "development",
+      "image_source_url": "https://raw.githubusercontent.com/svdeepak99/U-Net_Segmentation-Cornea_Cells/main/dataset/corneacrop-1-3-1.tif",
+      "label_source_url": "https://raw.githubusercontent.com/svdeepak99/U-Net_Segmentation-Cornea_Cells/main/labels/corneacrop-1-3-1.tif",
+      "image_sha256": "bdd37b7fa1d4d86481c63d6ef75a681268fb832234c5d15221929a6037127c86",
+      "label_sha256": "2476825d47edeb09c9d497fddad6068109e47cd2af8869934ad179cda17552be"
+    },
+    {
+      "name": "corneacrop-1-6-1.tif",
+      "split": "development",
+      "image_source_url": "https://raw.githubusercontent.com/svdeepak99/U-Net_Segmentation-Cornea_Cells/main/dataset/corneacrop-1-6-1.tif",
+      "label_source_url": "https://raw.githubusercontent.com/svdeepak99/U-Net_Segmentation-Cornea_Cells/main/labels/corneacrop-1-6-1.tif",
+      "image_sha256": "94bc0946dbc88207c3f53640a4dce492dc218b2d554dd362879eb35ba23ca1f4",
+      "label_sha256": "52713573c547ab3d53d324bc2e51f2ecf7ae70b4f878926427639b1bbfbd7f8d"
+    },
+    {
+      "name": "corneacrop-1-center-1.tif",
+      "split": "holdout",
+      "image_source_url": "https://raw.githubusercontent.com/svdeepak99/U-Net_Segmentation-Cornea_Cells/main/dataset/corneacrop-1-center-1.tif",
+      "label_source_url": "https://raw.githubusercontent.com/svdeepak99/U-Net_Segmentation-Cornea_Cells/main/labels/corneacrop-1-center-1.tif",
+      "image_sha256": "19523241124a6cb6a317360d30b26cd59d288ce2852d3096b46730d20494f38c",
+      "label_sha256": "5dc9352c9ec5ba81c14b16c8edc31f5bd6cb4fd2b3349c0cbdc24ac0aa130c98"
+    },
+    {
+      "name": "corneacrop-2-12-1.tif",
+      "split": "development",
+      "image_source_url": "https://raw.githubusercontent.com/svdeepak99/U-Net_Segmentation-Cornea_Cells/main/dataset/corneacrop-2-12-1.tif",
+      "label_source_url": "https://raw.githubusercontent.com/svdeepak99/U-Net_Segmentation-Cornea_Cells/main/labels/corneacrop-2-12-1.tif",
+      "image_sha256": "ed09dd3284c8a51a5570fc28f50c45725a4c588ae9431a9bacd9ce92836c7ff7",
+      "label_sha256": "c848f858a7226686bb14df7a0c21b40b9da9d6a015c58068013878a662af2263"
+    },
+    {
+      "name": "corneacrop-2-3-1.tif",
+      "split": "development",
+      "image_source_url": "https://raw.githubusercontent.com/svdeepak99/U-Net_Segmentation-Cornea_Cells/main/dataset/corneacrop-2-3-1.tif",
+      "label_source_url": "https://raw.githubusercontent.com/svdeepak99/U-Net_Segmentation-Cornea_Cells/main/labels/corneacrop-2-3-1.tif",
+      "image_sha256": "f09a6b79b849fec8144a462dc3c655c0de4e41f2689ba74e2f04ae28075ba33b",
+      "label_sha256": "a012c7446f4ccc3830c7f2fb0171316f5e1178a921bf64143e6cfff3062707cb"
+    },
+    {
+      "name": "corneacrop-2-center-1.tif",
+      "split": "holdout",
+      "image_source_url": "https://raw.githubusercontent.com/svdeepak99/U-Net_Segmentation-Cornea_Cells/main/dataset/corneacrop-2-center-1.tif",
+      "label_source_url": "https://raw.githubusercontent.com/svdeepak99/U-Net_Segmentation-Cornea_Cells/main/labels/corneacrop-2-center-1.tif",
+      "image_sha256": "129b57b668af19c5df844e138ab24adfed80eeb76d8afbed2fba405ff4a0afd9",
+      "label_sha256": "8e9dc0d0b4a4b944e3b55309b9a98abc879bfddcea5f8f39128de956e7e2a30e"
+    },
+    {
+      "name": "corneacrop-3-6-1.tif",
+      "split": "development",
+      "image_source_url": "https://raw.githubusercontent.com/svdeepak99/U-Net_Segmentation-Cornea_Cells/main/dataset/corneacrop-3-6-1.tif",
+      "label_source_url": "https://raw.githubusercontent.com/svdeepak99/U-Net_Segmentation-Cornea_Cells/main/labels/corneacrop-3-6-1.tif",
+      "image_sha256": "cf54c4e9627128ad6971340fb3e88b891834bd7efcdd02e5af0d00a4b2f1b367",
+      "label_sha256": "ebeb83d5376af34c242e972d375e26eaf39ecc9eb7c3fc2ba1bee6929d0af6c6"
+    },
+    {
+      "name": "corneacrop-3-9-1.tif",
+      "split": "holdout",
+      "image_source_url": "https://raw.githubusercontent.com/svdeepak99/U-Net_Segmentation-Cornea_Cells/main/dataset/corneacrop-3-9-1.tif",
+      "label_source_url": "https://raw.githubusercontent.com/svdeepak99/U-Net_Segmentation-Cornea_Cells/main/labels/corneacrop-3-9-1.tif",
+      "image_sha256": "5fa1f887ebdc6d498cb260f9b69631429b34c624aca02d585aecfaca9d252237",
+      "label_sha256": "f0c1753b7b1db0f8b941cf980130fc273591934e7a074299d50975294162247c"
+    },
+    {
+      "name": "corneacrop-4-3-1.tif",
+      "split": "development",
+      "image_source_url": "https://raw.githubusercontent.com/svdeepak99/U-Net_Segmentation-Cornea_Cells/main/dataset/corneacrop-4-3-1.tif",
+      "label_source_url": "https://raw.githubusercontent.com/svdeepak99/U-Net_Segmentation-Cornea_Cells/main/labels/corneacrop-4-3-1.tif",
+      "image_sha256": "33d23a1e6f38c8d7348780d59c534182479500315ea927fda273ef0f054ebece",
+      "label_sha256": "5ec98e3cbc21c940556bf3010cd412a7030ad39051c79800fbec42acb17bafca"
+    },
+    {
+      "name": "corneacrop-5-12-1.tif",
+      "split": "development",
+      "image_source_url": "https://raw.githubusercontent.com/svdeepak99/U-Net_Segmentation-Cornea_Cells/main/dataset/corneacrop-5-12-1.tif",
+      "label_source_url": "https://raw.githubusercontent.com/svdeepak99/U-Net_Segmentation-Cornea_Cells/main/labels/corneacrop-5-12-1.tif",
+      "image_sha256": "78d2196f4fc4fe6df45e426f34ada8935cf51b0001b113aebecdb132f0263fdf",
+      "label_sha256": "ad7c45ce0789ec33bf9da623bb1932f8110a5caeb43971ed065a4d94de6d9887"
+    },
+    {
+      "name": "corneacrop-6-center-1.tif",
+      "split": "holdout",
+      "image_source_url": "https://raw.githubusercontent.com/svdeepak99/U-Net_Segmentation-Cornea_Cells/main/dataset/corneacrop-6-center-1.tif",
+      "label_source_url": "https://raw.githubusercontent.com/svdeepak99/U-Net_Segmentation-Cornea_Cells/main/labels/corneacrop-6-center-1.tif",
+      "image_sha256": "5fae06bc221da156df65ed17c26b708c5f1c9b6f287382671b45dc0f74e4ccce",
+      "label_sha256": "821af38da397e1d96bdb74426b4e1e298bee62f48a496a31af24777b02e9cf7a"
+    }
+  ]
+}
