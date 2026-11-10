@@ -24,4 +24,26 @@ python3 pilot-002/evaluate_baseline.py \
 
 Defaults are label 1 for boundaries, 2 for interiors, and 3 for background. For masks where 0 means unlabeled, 1 means interior, and 2 means boundary, omit the public manifest and add `--interior 1 --boundary 2 --background 0 --exclude-background`. Keep these results in a separate cohort. Scores use pixel overlap and a two-pixel boundary tolerance. The object counts are model candidates.
 
+The fixed public rerun reproduced all 12 prediction masks byte for byte. On the four holdout images, interior recall was 37.9%, interior Dice was 0.448, and boundary F1 at two pixels was 0.471.
+
+## Test illumination correction
+
+Run the same fixed pipeline on matching raw and corrected inputs. The correction subtracts a Gaussian-smoothed background with a default sigma of 60 pixels, then stretches the residual between its first and 99th percentiles. It keeps filenames and pixel coordinates aligned and uses only the input intensities.
+
+```bash
+python3 -m pip install numpy pillow scipy
+work_dir="$(mktemp -d)/illumination-trial"
+python3 pilot-002/flatten_illumination.py /path/to/public/images "$work_dir" \
+  --development-manifest pilot-002/input_manifest.json
+
+for variant in raw corrected; do
+  bash pilot-002/run_baseline.sh "$work_dir/$variant" "$work_dir/${variant}_predictions"
+  python3 pilot-002/evaluate_baseline.py \
+    --images "$work_dir/$variant" --labels /path/to/public/labels \
+    --predictions "$work_dir/${variant}_predictions" --report "$work_dir/${variant}_report"
+done
+```
+
+Compare per-image interior recall, precision, and boundary F1. Count a missing boundary match as zero F1 when the reference contains boundaries, including when the scorer reports `NaN` for that case. Review overlays for new false detections around glare and for merged cells. Choose settings on the development split, then freeze them for the holdout and score partially labeled images separately over the same annotated regions for both runs.
+
 Keep images, email attachments, annotations, overlays, identifiers, and credentials in their approved storage. Commit source code and public-data reproducibility metadata only.
