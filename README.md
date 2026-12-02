@@ -47,3 +47,8 @@ done
 Compare per-image interior recall, precision, and boundary F1. Count a missing boundary match as zero F1 when the reference contains boundaries, including when the scorer reports `NaN` for that case. Review overlays for new false detections around glare and for merged cells. Choose settings on the development split, then freeze them for the holdout and score partially labeled images separately over the same annotated regions for both runs.
 
 Keep images, email attachments, annotations, overlays, identifiers, and credentials in their approved storage. Commit source code and public-data reproducibility metadata only.
+
+
+## MATH 463 spatial CTMC project
+
+The related mathematical biology project is maintained in [math463-spatial-ctmc](math463-spatial-ctmc/README.md). It contains the graph-based continuous-time Markov chain, public-image acquisition/inspection tools, research design, dataset documentation, and expanded class-presentation narrative. The project is a preliminary mathematical sensitivity study; raw OSF images have not yet been downloaded or analyzed.

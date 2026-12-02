@@ -1,0 +1,17 @@
+{
+  "n_rows": 20,
+  "n_cols": 30,
+  "initial_ecd_cells_per_mm2": 2664.7,
+  "early_postoperative_loss_fraction": 0.211,
+  "effective_net_loss_rate_per_month": 0.0064,
+  "effective_net_loss_rate_95pct_interval": [0.0053, 0.0076],
+  "interaction_betas": [-1.0, -0.5, 0.0, 0.5, 1.0, 1.5],
+  "density_thresholds_cells_per_mm2": [700.0, 500.0, 400.0],
+  "observation_times_months": [0, 6, 12, 24, 36, 48, 60, 120, 180, 240, 300, 360],
+  "simulation_horizon_months": 360,
+  "n_replicates": 400,
+  "n_calibration_replicates": 100,
+  "calibration_iterations": 12,
+  "calibration_time_months": 60,
+  "random_seed": 20261202
+}
