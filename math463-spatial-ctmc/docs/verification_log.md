@@ -34,5 +34,5 @@ The primary OSF 75KMU source was selected: 90 in-vivo images from 66 patients; 2
 - Added explanatory slides for the transition from segmentation to spatial modeling, Markov state, hazard interpretation with a numerical β example, 60-month endpoint matching, first-passage time, and empirical image-to-graph roadmap.
 - Added slide-level PowerPoint speaker notes and a 16–17 minute script with Q&A and interpretation guardrails.
 - Rendered PDF has 21 pages. New slides 2–4, 9, 11, 13, 15, and 19 were visually inspected at presentation scale.
-- Local test suite: 14 passed.
+- Local test suite: 16 passed.
 - Raw OSF files remain unprocessed; the roadmap is prospective and is not represented as completed empirical validation.
