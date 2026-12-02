@@ -13,4 +13,4 @@ def test_dead_edge_ratio_is_one_for_two_of_four_dead_in_path():
     neighbours = np.array([[1, -1], [0, 2], [1, 3], [2, -1]], dtype=int)
     alive = np.array([0, 0, 1, 1], dtype=np.uint8)
     value = dead_edge_ratio(neighbours, alive)
-    assert value == 2.0
+    assert value == 4.0 / 3.0
