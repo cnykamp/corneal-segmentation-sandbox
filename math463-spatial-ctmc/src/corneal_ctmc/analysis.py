@@ -49,7 +49,7 @@ def largest_dead_component_fraction(neighbours: np.ndarray, alive: np.ndarray) -
                 j = int(j)
                 if j >= 0 and dead[j] == 1 and seen[j] == 0:
                     seen[j] = 1
-                    stack[j] = 1
+                    stack.append(j)
         if size > largest:
             largest = size
     return float(largest / total_dead)
