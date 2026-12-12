@@ -190,7 +190,7 @@ covariance between the survivor count and total hazard is the exact term
 through which the spatial configuration changes the variance despite an
 identical mean.
 
-## 3. Theorem B: association, overdispersion, and endpoint first passage
+## 3. Theorem B: association, convex order, and endpoint first passage
 
 The next result uses a different argument and has narrower assumptions.
 
@@ -304,6 +304,29 @@ and
 Thus positive neighbor amplification increases expected shortfall below
 any count threshold, as well as upper-tail stop-loss risk, relative to
 independent cells with the same site-level survival probabilities.
+
+This has a direct first-passage interpretation. Let \(U_i\) be
+independent Uniform(0,1) variables and set
+\(Y_i(s)=\mathbf 1\{U_i\le p_i(s)\}\). Since each \(p_i(s)\) is
+non-increasing, the independent marginal-copy process
+\(N_{\mathrm{PB}}(s)=\sum_iY_i(s)\) also has non-increasing paths and the
+required site-specific marginal survival curves. Define
+\(T_j=\inf\{s\ge0:N(s)\le j\}\), and
+\(T_j^{\mathrm{PB}}=\inf\{s\ge0:N_{\mathrm{PB}}(s)\le j\}\).
+For every integer
+\(r\in\{1,\ldots,n\}\),
+\[
+(r-N(t))_+=\sum_{j=0}^{r-1}\mathbf 1\{N(t)\le j\},
+\]
+so
+\[
+\sum_{j=0}^{r-1}\mathbb P(T_j\le t)
+\ge
+\sum_{j=0}^{r-1}\mathbb P(T_j^{\mathrm{PB}}\le t). \tag{12}
+\]
+This is an integrated first-passage CDF inequality across all lower
+thresholds up to \(r-1\). It is stronger than a variance comparison but
+does not imply an ordering for each individual threshold CDF.
 
 On a vertex-transitive graph with iid initial survival, all \(p_i(t)\)
 are equal to \(p(t)=p_0e^{-\mu t}\), so

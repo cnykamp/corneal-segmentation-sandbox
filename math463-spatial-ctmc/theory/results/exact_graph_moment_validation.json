@@ -109,6 +109,7 @@
     "exact_mean_match": true,
     "pairwise_covariance_nonnegative_for_nonnegative_beta": true,
     "convex_order_vs_matched_poisson_binomial": true,
+    "integrated_first_passage_cdf_identity": true,
     "sitewise_variance_and_endpoint_bounds": true,
     "vertex_transitive_equal_marginals": true,
     "vertex_transitive_variance_bound": true,

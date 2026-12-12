@@ -29,6 +29,7 @@ All checks passed:
 - every factorial-moment lower and upper bound in Theorem A;
 - nonnegative pairwise covariances for beta >= 0 on every graph family;
 - convex-order stop-loss and expected-shortfall inequalities versus the matched Poisson-binomial law for beta >= 0 on every graph family;
+- the exact identity between expected shortfall and the sum of lower-threshold first-passage CDFs;
 - sitewise variance and endpoint probability inequalities versus the product of matched marginals;
 - equal marginals on the three vertex-transitive graph families;
 - homogeneous binomial variance and endpoint inequalities from Theorem B on those vertex-transitive families.

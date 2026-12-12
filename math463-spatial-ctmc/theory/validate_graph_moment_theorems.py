@@ -173,6 +173,7 @@ def run():
         "exact_mean_match": True,
         "pairwise_covariance_nonnegative_for_nonnegative_beta": True,
         "convex_order_vs_matched_poisson_binomial": True,
+        "integrated_first_passage_cdf_identity": True,
         "sitewise_variance_and_endpoint_bounds": True,
         "vertex_transitive_equal_marginals": True,
         "vertex_transitive_variance_bound": True,
@@ -256,6 +257,9 @@ def run():
                 p_full_poisson_binomial = float(np.prod(marginals))
                 stop_loss_gaps = []
                 shortfall_gaps = []
+                integrated_fpt_gaps = []
+                interacting_cdf = np.cumsum(interacting_count_pmf)
+                independent_cdf = np.cumsum(independent_count_pmf)
                 for threshold in range(n + 1):
                     interacting_stop_loss = float(
                         np.maximum(count_support - threshold, 0.0)
@@ -276,11 +280,23 @@ def run():
                     stop_loss_gaps.append(
                         interacting_stop_loss - independent_stop_loss
                     )
-                    shortfall_gaps.append(
-                        interacting_shortfall - independent_shortfall
-                    )
+                    shortfall_gap = interacting_shortfall - independent_shortfall
+                    shortfall_gaps.append(shortfall_gap)
+                    integrated_fpt_gap = float(np.sum(
+                        interacting_cdf[:threshold] - independent_cdf[:threshold]
+                    ))
+                    integrated_fpt_gaps.append(integrated_fpt_gap)
+                    if abs(shortfall_gap - integrated_fpt_gap) > TOL:
+                        checks["integrated_first_passage_cdf_identity"] = False
+                        raise AssertionError({
+                            "graph": graph_name, "beta": beta, "time": t,
+                            "threshold": threshold,
+                            "shortfall_gap": shortfall_gap,
+                            "integrated_fpt_gap": integrated_fpt_gap,
+                        })
                 min_stop_loss_gap = float(min(stop_loss_gaps))
                 min_shortfall_gap = float(min(shortfall_gaps))
+                min_integrated_fpt_gap = float(min(integrated_fpt_gaps))
                 if beta >= 0.0:
                     if variance < poisson_binomial_variance - TOL:
                         checks["sitewise_variance_and_endpoint_bounds"] = False
@@ -292,12 +308,14 @@ def run():
                         raise AssertionError((graph_name, beta, t, p_zero,
                                               p_zero_poisson_binomial, p_full,
                                               p_full_poisson_binomial))
-                    if min_stop_loss_gap < -TOL or min_shortfall_gap < -TOL:
+                    if (min_stop_loss_gap < -TOL or min_shortfall_gap < -TOL
+                            or min_integrated_fpt_gap < -TOL):
                         checks["convex_order_vs_matched_poisson_binomial"] = False
                         raise AssertionError({
                             "graph": graph_name, "beta": beta, "time": t,
                             "minimum_stop_loss_gap": min_stop_loss_gap,
                             "minimum_shortfall_gap": min_shortfall_gap,
+                            "minimum_integrated_fpt_gap": min_integrated_fpt_gap,
                         })
 
                 p = P0 * math.exp(-MU * t)
@@ -350,6 +368,7 @@ def run():
                     "minimum_pairwise_covariance": min_cov,
                     "minimum_stop_loss_gap_vs_poisson_binomial": min_stop_loss_gap,
                     "minimum_shortfall_gap_vs_poisson_binomial": min_shortfall_gap,
+                    "minimum_integrated_fpt_cdf_gap_vs_poisson_binomial": min_integrated_fpt_gap,
                     "marginal_spread": marginal_spread,
                     "minimum_factorial_lower_slack": min(lower_slacks),
                     "minimum_factorial_upper_slack": min(upper_slacks),

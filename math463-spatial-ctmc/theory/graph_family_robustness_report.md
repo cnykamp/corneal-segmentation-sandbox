@@ -101,9 +101,12 @@ statement than a variance bound: on any finite graph with independent
 initial survival, the interacting survivor count is larger in convex order
 than the Poisson-binomial count with the same site-specific survival
 marginals. Consequently, for every threshold r, its expected shortfall
-E[(r-N)+] is at least the independent-marginal benchmark. On the regular
-vertex-transitive hexagonal lattice, this specializes to the homogeneous
-binomial benchmark.
+E[(r-N)+] is at least the independent-marginal benchmark. For integer r,
+E[(r-N)+] equals the sum of first-passage CDFs over all count thresholds
+0 through r-1. Thus the theorem orders this integrated first-passage risk
+even though it does not order each threshold CDF individually. On the
+regular vertex-transitive hexagonal lattice, the independent-marginal
+benchmark specializes to the homogeneous binomial benchmark.
 
 This does not mean the probability of being below r is always larger.
 Convex order compares all convex risk functionals, not pointwise CDF values;
