@@ -15,7 +15,8 @@ The project is a probability / stochastic-processes study motivated by corneal e
 - Repository: `cnykamp/corneal-segmentation-sandbox`
 - Local project: `~/Projects/corneal-segmentation-sandbox/math463-spatial-ctmc`
 - Branch: `research/full-trajectory-mean-match-2026-12-12`
-- Latest pushed commit at handoff: `cce04d9` — Expand corneal model literature positioning.
+- Latest pushed commit at handoff: `8889e49` — Add current research handoff checkpoint.
+- Previous literature-positioning update: `cce04d9` — Expand corneal model literature positioning.
 - Remote branch was confirmed to match the pushed commit.
 - Local working tree still contains uncommitted code, data manifests, and results; do not overwrite or discard them.
 
@@ -154,7 +155,7 @@ Do not claim the first spatial stochastic endothelial model, a new general Marko
 
 At handoff, these remain uncommitted:
 - Modified: `data/public_dataset_card.md`, `requirements.txt`, `scripts/run_full_trajectory_mean_matching.py`, `src/corneal_ctmc/seed_plan.py`, `tests/test_seed_plan.py`.
-- Untracked: `.gitignore`, `docs/RESEARCH_HANDOFF_2026-12-12.md` (this checkpoint), `data/manifests/osf_75kmu_analysis_manifest.json`, `results/osf_75kmu_geometry/`, `results/uncertainty_nested_bootstrap/aggregate/`, `scripts/analyze_osf_morphometry.py`, `scripts/run_nested_uncertainty_bootstrap.py`.
+- Untracked: `.gitignore`, `data/manifests/osf_75kmu_analysis_manifest.json`, `results/osf_75kmu_geometry/`, `results/uncertainty_nested_bootstrap/aggregate/`, `scripts/analyze_osf_morphometry.py`, `scripts/run_nested_uncertainty_bootstrap.py`.
 - The eight raw run folders under `results/uncertainty_nested_bootstrap/runs/` are currently ignored by `.gitignore`; each is about 4.4 MB (roughly 35 MB total). Decide whether to include these compact bootstrap inputs in Git for reproducibility.
 - `data/raw/` is intentionally ignored; preserve raw source data outside Git and commit the source manifest / hashes / retrieval instructions.
 
