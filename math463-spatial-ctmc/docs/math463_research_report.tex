@@ -1,0 +1,291 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[letterpaper,top=.68in,bottom=.68in,left=.7in,right=.7in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath,amsmath,booktabs,graphicx,xcolor,pgfplots,caption,fancyhdr,microtype}
+\usepackage[round,numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\pgfplotsset{compat=1.18}
+\definecolor{ink}{HTML}{18394B}
+\definecolor{bluecurve}{HTML}{176C91}
+\definecolor{redcurve}{HTML}{B34C38}
+\definecolor{greencurve}{HTML}{28765E}
+\setlength{\columnsep}{.25in}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0pt}
+\setlength{\textfloatsep}{9pt plus 3pt minus 2pt}
+\setlength{\floatsep}{9pt}
+\setlength{\intextsep}{8pt}
+\captionsetup{font=small,labelfont=bf,justification=raggedright,singlelinecheck=false}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small MATH 463 \textbar\ Research report draft}\fancyhead[R]{\small Nykamp}\fancyfoot[L]{\small December 2026}\fancyfoot[R]{\small\thepage}\renewcommand{\headrulewidth}{.35pt}
+\setlength{\headheight}{13pt}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\mm}{\mathrm{cells/mm^2}}
+\pgfplotsset{reportaxis/.style={width=\columnwidth,height=1.85in,axis line style={black!70},tick style={black!65},tick label style={font=\scriptsize},label style={font=\small},legend style={font=\scriptsize,draw=none,fill=white,at={(0.02,0.98)},anchor=north west},grid=major,grid style={black!10},major tick length=2pt}}
+\begin{document}
+\twocolumn[{\begin{@twocolumnfalse}
+{\small\sffamily\bfseries\color{ink} MATHEMATICAL BIOLOGY\quad|\quad RESEARCH REPORT\par}
+\vspace{6pt}
+{\LARGE\bfseries Spatial dependence and first-passage risk in corneal endothelial cell loss under full-trajectory mean matching\par}
+\vspace{7pt}
+{\large Caleb Nykamp\par}
+{\small University of Michigan, Ann Arbor \quad MATH 463: Mathematical Biology\par}
+\vspace{8pt}\hrule\vspace{7pt}
+{\small\noindent\textbf{Abstract.} Endothelial cell density (ECD) summarizes surviving corneal cells but does not describe their spatial dependence. We develop a graph-based pure-death continuous-time Markov chain in which the loss hazard of a surviving cell varies exponentially with the fraction of lost neighbors. For independent loss, the surviving count is binomial and low-density first passage has an exact distribution. For interacting loss, a deterministic inverse-mean time change produces the same expected survivor-count trajectory as the independent model at every time. A two-node graph proves that even this exact mean matching does not identify first-passage laws; positive interaction decreases the probability of the first loss but increases the probability of extinction at a common expected count. On a synthetic 600-node degree-six lattice, two separately seeded experiments used 5,000 calibration trajectories per nonzero interaction setting and 10,000 validation trajectories per setting per experiment. The maximum observed mean residual was 0.522 cells across a 61-point calendar grid. Matching the entire trajectory reduced the range of median crossing times for a 500 cells/mm$^2$ boundary to 0.57 months, compared with 123.7 months when only the month-60 mean was matched. Nevertheless, the central 80\% first-passage width increased by 64--69\% across three density boundaries as interaction varied from $-1$ to $1.5$. These results isolate distributional differences that an aggregate mean trajectory cannot determine. They are mathematical sensitivity results, not clinically validated graft-failure forecasts.\par}
+\vspace{6pt}{\small\textbf{Keywords:} corneal endothelium; stochastic processes; spatial networks; first passage; identifiability\par}\vspace{8pt}
+\end{@twocolumnfalse}}]
+\section*{Introduction}
+The corneal endothelium is a cellular monolayer whose barrier and fluid-transport functions contribute to corneal transparency. After keratoplasty, endothelial cell loss can diminish functional reserve. Endothelial cell density (ECD), measured in cells per unit area, is an important clinical observable. However, a count does not describe whether the remaining cells are distributed uniformly or whether losses are concentrated in neighboring regions. This distinction motivates a stochastic model in which spatial organization affects the rate of subsequent loss.
+
+The relationship between ECD and graft function is not a deterministic threshold rule. In the Cornea Donor Study, Lass et al. found an association between postoperative ECD and subsequent endothelial decompensation, yet 40 of 277 clear grafts examined at five years had ECD below 500 cells/mm$^2$ \citep{lass}. Consequently, the low-density boundaries considered here are mathematical scenario boundaries. Crossing them is not equivalent to diagnosis of graft failure. Riddlesworth et al. compared nonlinear longitudinal ECD models and observed a changing rate of decline over ten years after penetrating keratoplasty \citep{riddlesworth}. Their results motivate caution about extrapolating a single exponential hazard over decades.
+
+Spatial organization is also a measurable property of the tissue: D\'iaz et al. investigated the distribution of endothelial cell centroids and junctions using spatial point-process methods \citep{diaz}. Benetz et al. studied endothelial morphometric measures in relation to graft failure \citep{benetz}. These investigations motivate graph-based descriptions, but neither establishes a particular causal hazard associated with the loss of adjacent cells. A recent mechanistic digital-twin preprint by Chuter et al. combines postoperative loss with subsequent cell death, migration, proliferation, and guttae formation \citep{chuter}. It reported identifiable aggregate early loss and net ECD-loss parameters, while some individual cellular mechanisms were poorly identified. The present model adopts its aggregate reference values but does not reproduce its off-lattice tissue mechanics or fit its patient data.
+
+The research question is whether local dependence can change the distribution of time to a low-density boundary even if the expected ECD trajectory is identical. An endpoint-only calibration cannot answer this cleanly: matching two models at one time permits their means to separate at other times. The stronger comparison here controls the entire mean using an exact time change. The goal is not to claim the first spatial model of corneal cell loss, but to characterize what first-moment calibration can and cannot determine in a simple, tractable interacting loss model. We derive exact independent and two-cell results and compare them with replicated simulations on a larger synthetic lattice.
+
+\section*{Model and methods}
+\subsection*{Graph and state space}
+Let $G=(V,E)$ be a finite undirected graph with $n=|V|$ vertices representing initial endothelial cells, and let $X_i(t)\in\{0,1\}$ indicate whether cell $i$ remains alive. Define the lost-neighbor fraction
+\begin{equation}
+ q_i(x)=\frac{1}{d_i}\sum_{j\sim i}(1-x_j),
+\end{equation}
+where $d_i$ is the degree of vertex $i$; set $q_i=0$ for an isolated vertex. Losses are irreversible. The graph remains fixed even after vertices become inactive, so $q_i$ measures lost original neighbors, not vacancies in a mechanically relaxed tissue. The postoperative state consists of independent Bernoulli survival indicators with success probability $1-f$. This represents a one-time loss event at $t=0$; subsequent time is measured from that state.
+
+The instantaneous loss intensity is
+\begin{equation}
+ h_i(x,t)=x_i\lambda_\beta(t)\exp\{\beta q_i(x)\},\label{eq:hazard}
+\end{equation}
+where $\lambda_\beta(t)>0$ is a baseline rate and $\beta$ is dimensionless. If $\beta=0$ the losses are independent; positive $\beta$ represents amplification near lost neighbors, while negative $\beta$ represents dampening. The exponential is a phenomenological choice rather than a known biological law. It ensures positive hazards for both signs, is unity when there are no lost neighbors, and is log-linear in the exposure fraction. Increasing the lost-neighbor fraction by $1/d_i$ multiplies the rate by $e^{\beta/d_i}$; full exposure multiplies it by $e^\beta$. These interpretations make the parameter a transparent sensitivity control. In particular, positive interaction is not necessarily a prediction of earlier failure after calibration, since the baseline may also change.
+
+If $x^{(i)}$ denotes the state obtained by losing cell $i$, the generator is
+\begin{equation}
+ (L_t u)(x)=\sum_{i\in V}h_i(x,t)[u(x^{(i)})-u(x)].
+\end{equation}
+The count and modeled density are
+\begin{equation}
+ N(t)=\sum_i X_i(t),\qquad D(t)=D_0N(t)/n.
+\end{equation}
+Here $D_0$ is the reference donor density and $n/D_0$ is the fixed effective modeled area. We define the first-passage time for boundary $b$ by
+\begin{equation}
+ T_b=\inf\{t\ge0:N(t)\le k_b\},\quad
+ k_b=\lfloor nb/D_0\rfloor.\label{eq:passage}
+\end{equation}
+The weak inequality includes a crossing at time zero. Since $N(t)$ is nonincreasing, $\Pp(T_b\le t)=\Pp(N(t)\le k_b)$ exactly. This equivalence is useful: it identifies the first-passage CDF with a lower tail of the count law, not with its mean. It would not generally hold for a process permitting cell replacement.
+
+\subsection*{Independent reference and exact checks}
+Let $\mu$ be the constant independent loss rate. Conditional on postoperative survival, each cell has an exponential residual lifetime. Unconditionally, with $p(t)=(1-f)e^{-\mu t}$,
+\begin{align}
+ N_0(t)&\sim\operatorname{Binomial}(n,p(t)),\\
+ \E N_0(t)&=np(t),\quad \Var N_0(t)=np(t)(1-p(t)).
+\end{align}
+Thus the exact CDF of the independent first passage is
+\begin{equation}
+ F_{b,0}(t)=\sum_{j=0}^{k_b}{n\choose j}p(t)^j[1-p(t)]^{n-j}.
+\label{eq:binom}
+\end{equation}
+Conditional on $N_0(0)=m>k_b$, the waiting times between successive losses are independent exponentials of rates $m\mu,(m-1)\mu,\ldots,(k_b+1)\mu$. Therefore
+\begin{align}
+ \E[T_b\mid m]&=\frac{1}{\mu}\sum_{j=k_b+1}^{m}\frac{1}{j},\\
+ \Var(T_b\mid m)&=\frac{1}{\mu^2}\sum_{j=k_b+1}^{m}\frac{1}{j^2}.
+\end{align}
+Both moments are zero when $m\le k_b$. The unconditional mean follows by averaging the conditional means over $m\sim\operatorname{Binomial}(n,1-f)$. The unconditional variance also includes variance of the conditional mean. These formulas provide validation targets for the independent simulator rather than estimates obtained by fitting it.
+
+\subsection*{Operational time and exact calibration}
+For a fixed $\beta$, write $Y_\beta(s)$ for the time-homogeneous chain with unit baseline, and $M_\beta(s)=\E[\sum_iY_{\beta,i}(s)]$. Operational time $s$ is dimensionless. If a deterministic clock $\theta(t)$ is nondecreasing and differentiable, $X_\beta(t)=Y_\beta(\theta(t))$ has generator $\theta'(t)L_\beta$, where $L_\beta$ is the unit-baseline generator. This follows by applying the chain rule to the transition semigroup. In the population model, exact matching is therefore achieved by choosing the clock, rather than refitting a constant hazard at every observation.
+
+For comparison, the endpoint-only procedure selects a constant baseline separately for each $\beta$ to match $M_*(60)$, where
+\begin{equation}
+ M_*(t)=m_0e^{-\mu t},\qquad m_0=n(1-f).
+\end{equation}
+The earlier experiment estimated the matching rate by a numerical search using 100 calibration replicates and evaluated the result with 400 replicates per setting. The full-trajectory procedure instead estimates $M_\beta$ on an operational-time grid and inverts that curve against $M_*$. At $\beta=0$, the analytic curve $m_0e^{-s}$ is used. For other settings, the empirical mean is multiplied by $m_0/\widehat M_\beta(0)$, anchoring the initial expectation while preserving its nonincreasing shape. The original piecewise-linear segments are inverted; exact interior plateaus use the right endpoint and time zero is anchored at zero. A finite-sample inverse can jump at plateaus, in contrast to the smooth population clock. Baseline-rate plots are numerical derivative diagnostics, not additional fitted biological parameters.
+
+\subsection*{Simulation and comparison design}
+We use Gillespie's direct event simulation \citep{gillespie}: at state $x$ in operational time, compute $H(x)=\sum_i x_i e^{\beta q_i(x)}$, draw a waiting time $\operatorname{Exp}(H(x))$, and choose a loss with probability $x_ie^{\beta q_i(x)}/H(x)$. Update the state, neighbor intensities, observation counts and crossing times. The absorbing zero state requires no further events. Exact event simulation avoids errors due to a discrete time-step approximation; only the calibration mean interpolation and Monte Carlo estimation are approximate.
+
+The synthetic graph is a $20\times30$ periodic degree-six lattice of cell centers (a triangular adjacency lattice representing hexagonally packed cells). All settings use the same graph, so this is a comparison of interaction strength, not of graph families. Donor density $D_0=2664.7$ cells/mm$^2$, postoperative loss $f=0.211$, and $\mu=0.0064$ month$^{-1}$ are adopted from the aggregate results of the Chuter et al. preprint \citep{chuter}. The reported interval for the effective net ECD-loss rate is $0.0053$--$0.0076$ month$^{-1}$; it is not an uncertainty interval for our fitted model. These values are held fixed in the main experiment. The rate is an effective net-loss reference, not a separately identified cell-death rate.
+
+\begin{table}[t]
+\centering\small
+\caption{Parameters and computational design.}
+\begin{tabular}{@{}ll@{}}\toprule
+Parameter & Value\\\midrule
+Initial cells $n$ & 600\\
+Reference donor density $D_0$ & 2664.7 cells/mm$^2$\\
+Early loss fraction $f$ & 0.211\\
+Reference rate $\mu$ & 0.0064 month$^{-1}$\\
+Interaction $\beta$ & $-1,-0.5,0,0.5,1,1.5$\\
+ECD boundaries & $700,500,400$ cells/mm$^2$\\
+Count boundaries & $157,112,90$\\
+Operational grid & 0--12, 1,201 points\\
+Calendar validation & 0--360 months, every 6 months\\
+Calibration per nonzero $\beta$ & 5,000 trajectories/run\\
+Validation per $\beta$ & 10,000 trajectories/run\\
+Replications & 2, separately seeded\\\bottomrule
+\end{tabular}\label{tab:params}
+\end{table}
+
+Two experiments use seed bases 20261212 and 20261213. Within each, disjoint calibration and validation samples are generated. The calibration grid covers $s\in[0,12]$ with 1,201 points; the validation process is evaluated at mapped times on a 61-point calendar grid from zero to 360 months. First passages are recorded at event times and converted to calendar times via the estimated mean curve. This differs from estimating crossing times on the six-month observation grid. The mean residual is the validation mean minus the analytic reference. Reported combined standard errors use an approximate calibration contribution and validation sampling error; the initial normalization factor is treated as fixed. They do not give simultaneous confidence bands.
+
+First-passage distributional summaries are the median, the 10th and 90th percentiles and their difference, which we call the central 80\% width. Each reported quantile is the arithmetic mean of the corresponding estimates from the two independent runs, rather than a quantile calculated by pooling paths. CDFs are averaged across the two runs. Pointwise comparisons with $\beta=0$ are descriptive and conditional on the estimated clocks; no multiplicity-adjusted significance or clinical inference is claimed. The aim is to compare shapes of distributions after controlling their count means.
+
+\section*{Results}
+\subsection*{Existence of an exactly mean-matched process}
+\textbf{Proposition 1.} For every finite graph, finite $\beta$, $m_0>0$ and $\mu>0$, the population clock
+\begin{equation}
+ \theta_\beta(t)=M_\beta^{-1}(m_0e^{-\mu t})\label{eq:clock}
+\end{equation}
+exists for every finite $t\ge0$ and is the unique deterministic continuous increasing clock that matches the reference mean. In the time-changed chain, $\E N_\beta(t)=M_*(t)$.
+
+\emph{Proof.} Applying the unit-baseline generator to the count gives
+\begin{equation}
+ M_\beta'(s)=-\E\!\left[\sum_i Y_{\beta,i}(s)e^{\beta q_i(Y_\beta(s))}\right].\label{eq:mprime}
+\end{equation}
+Set $a_-=e^{\min(0,\beta)}$ and $a_+=e^{\max(0,\beta)}$. Because $0\le q_i\le1$,
+\begin{equation}
+ -a_+M_\beta(s)\le M_\beta'(s)\le-a_-M_\beta(s).
+\end{equation}
+Integration yields
+\begin{equation}
+ m_0e^{-a_+s}\le M_\beta(s)\le m_0e^{-a_-s}.
+\end{equation}
+Thus the mean is positive at finite time, strictly decreasing by Eq.~\eqref{eq:mprime}, and tends to zero. The finite-state semigroup makes it continuously differentiable (indeed analytic). Its inverse exists on $(0,m_0]$. Equation~\eqref{eq:clock} is consequently well defined, with $\theta_\beta(0)=0$. Substitution proves the mean identity and uniqueness follows from strict monotonicity. Differentiating the identity gives
+\begin{equation}
+ \lambda_\beta(t)=\theta'_\beta(t)=\frac{\mu M_*(t)}{-M'_\beta(\theta_\beta(t))}>0.\label{eq:rate}
+\end{equation}
+The calibrated calendar generator has exactly the form of Eq.~\eqref{eq:hazard}. This completes the proof.\hfill$\square$
+
+A useful consequence of the same rate bounds is
+\begin{equation}
+ \frac{\mu}{a_+}\le\lambda_\beta(t)\le\frac{\mu}{a_-}.
+\end{equation}
+At $\beta=0$ the clock is $\mu t$, so the baseline is $\mu$. For $\beta>0$ the calibrated baseline lies between $\mu e^{-\beta}$ and $\mu$; for $\beta<0$ it lies between $\mu$ and $\mu e^{-\beta}$. These are population-level bounds, independent of graph size. They show why amplification cannot be interpreted by holding the calibrated baseline fixed. Every interaction scenario can reproduce the same deterministic mean curve, so the mean alone cannot identify $\beta$ when this baseline flexibility is allowed.
+
+\subsection*{Exact two-node separation}
+\textbf{Proposition 2.} Consider a graph consisting of a single edge, with both cells initially alive. Exact mean matching to $2e^{-\mu t}$ does not identify first-passage distributions for $\beta\ne0$. In fact, positive $\beta$ reduces the probability of the first loss and increases the probability of extinction at every finite $t>0$, relative to the independent reference; negative $\beta$ reverses both inequalities.
+
+\emph{Proof.} Put $a=e^\beta$. In operational time the count chain has rates $2\to1$ at 2 and $1\to0$ at $a$. The forward equations give
+\begin{align}
+ P_2(s)&=e^{-2s},\\
+ P_1(s)&=\int_0^s2e^{-2u}e^{-a(s-u)}\,du\\
+ &=\frac{2(e^{-2s}-e^{-as})}{a-2},\label{eq:edge}\quad (a\ne2)\\
+ P_0(s)&=1-P_1(s)-P_2(s).
+\end{align}
+At $a=2$, the integral is $2se^{-2s}$. The mean is $M_\beta(s)=2P_2(s)+P_1(s)$. For any $s>0$, the integral is strictly decreasing in $a$. If $a>1$, then $M_\beta(s)<M_0(s)$, so the matched clock satisfies $\theta_\beta(t)<\mu t$ for $t>0$. Therefore $P_2(\theta_\beta(t))>e^{-2\mu t}$. At a common mean, $P_0=1-M_*+P_2$, so the extinction probability also increases. Since the first-loss CDF is $1-P_2$, it decreases. All inequalities reverse for $a<1$.\hfill$\square$
+
+The local expansions further quantify the separation. Expanding Eq.~\eqref{eq:edge} at zero gives
+\begin{equation}
+ M_\beta(s)=2-2s+(2-a)s^2+O(s^3).
+\end{equation}
+Matching $2e^{-\mu t}$ then gives
+\begin{equation}
+ \theta_\beta(t)=\mu t+\tfrac{1-a}{2}\mu^2t^2+O(t^3).
+\end{equation}
+Substitution into the count probabilities yields differences of CDFs
+\begin{align}
+ F_{1,\beta}(t)-F_{1,0}(t)&=(1-a)\mu^2t^2+O(t^3),\\
+ F_{0,\beta}(t)-F_{0,0}(t)&=(a-1)\mu^2t^2+O(t^3),
+\end{align}
+where the subscripts 1 and 0 denote count boundaries rather than ECD boundaries. The signs agree with the exact inequalities. Moreover $\E[N^2]=M_*+2P_2$, implying
+\begin{equation}
+ \Var(N_\beta)-\Var(N_0)=2(a-1)\mu^2t^2+O(t^3).
+\end{equation}
+This minimal example establishes non-identification analytically, without a large-graph simulation. Its initial condition is deliberately conditional on both cells surviving the postoperative step; it is not the unconditional 600-cell initialization. The closed-form probabilities and matched mean were cross-checked against a three-state matrix exponential for five interaction values, including $a=2$, with discrepancies below $2\times10^{-12}$. The all-time inequality above follows from the integral and monotone inverse argument, not from those finite tests.
+
+\subsection*{Endpoint matching confounds mean and dispersion}
+In the earlier endpoint-only experiment the target expected survivor count at month 60 was 322.448 cells. The final validation means were within 1.18 cells of this value. The reported median time to the 500 cells/mm$^2$ boundary nevertheless ranged from 169.7 months at $\beta=1.5$ to 293.4 months at $\beta=-1$; the independent median was 224.5 months. An independent-case simulation check gave a mean first-passage time of 225.03 months, versus a conditional analytic benchmark of 224.56 months. The agreement is a numerical sanity check, not evidence of a clinical prediction.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}\begin{axis}[reportaxis,xlabel={Interaction $\beta$},ylabel={Median (months)},xmin=-1.15,xmax=1.65,ymin=145,ymax=315,legend pos=north east]
+\addplot[redcurve,only marks,mark=square*,mark size=2.5pt] coordinates {(-1,293.4) (0,224.5) (1.5,169.7)};\addlegendentry{Endpoint only}
+\addplot[bluecurve,thick,mark=*] coordinates {(-1,224.486829) (-.5,224.391958) (0,224.414180) (.5,224.425358) (1,224.261973) (1.5,223.919198)};\addlegendentry{Full mean}
+\end{axis}\end{tikzpicture}
+\caption{Median first passage to 500 cells/mm$^2$. Squares are the three reported endpoint-only settings; circles are the mean of two full-trajectory replications. The earlier comparison permits diverging mean trajectories after month 60.}\label{fig:median}
+\end{figure}
+
+The full-trajectory experiment addresses this limitation directly. Across the two runs and 61 observation times the largest absolute validation residual was 0.522 cells, or about 2.32 cells/mm$^2$ after scaling by $D_0/n$. The largest absolute standardized residual was 2.679 using the approximate combined standard error. This demonstrates sub-cell matching at sampled times, not exact finite-sample matching or a simultaneous inferential guarantee. The empirical calibration curves had no plateaus in the operational range needed for these runs. A subsequent regression check confirmed that corrected plateau handling changes the 12 estimated clocks by less than $10^{-12}$ operational-time units on a 361-point calendar grid. The population identity remains exact by Proposition 1.
+
+The median range across $\beta$ shrank to 0.57 months at the 500 boundary (Fig.~\ref{fig:median}). Similar stability occurs at the other boundaries: 0.39 months for 700 and 0.67 months for 400. The large median differences in the first experiment are therefore not robust to this stronger calibration constraint. Since the full-trajectory comparison also uses a time-varying baseline, this is a controlled model comparison, not a causal decomposition of a biological treatment effect.
+
+\subsection*{Residual distributional differences}
+The first-passage distributions do not become identical when their count means are matched. At 500 cells/mm$^2$ the mean of replicate median estimates remains around 224 months, whereas the central 80\% width rises from 29.24 to 48.59 months as $\beta$ rises from $-1$ to 1.5. The independent width is 33.89 months. All validation paths crossed all three boundaries by 360 months, so the quantile summaries are not restricted to a selected set of uncensored paths in these runs.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}\begin{axis}[reportaxis,xlabel={Calendar time (months)},ylabel={$\Pr(T_{500}\leq t)$},xmin=180,xmax=276,ymin=0,ymax=1,legend pos=north west]
+\addplot[bluecurve,thick] coordinates {(180,.00005)(186,.00025)(192,.0009)(198,.00645)(204,.03105)(210,.09795)(216,.22285)(222,.4142)(228,.61995)(234,.79125)(240,.90845)(246,.9658)(252,.98925)(258,.99675)(264,.99945)(270,.9999)(276,.9999)};\addlegendentry{$\beta=-1$}
+\addplot[black,dashed,thick] coordinates {(180,.0003)(186,.00115)(192,.00535)(198,.0196)(204,.05575)(210,.1316)(216,.2599)(222,.42765)(228,.60645)(234,.76245)(240,.8748)(246,.943)(252,.97655)(258,.9918)(264,.99765)(270,.99945)(276,.9998)};\addlegendentry{$\beta=0$}
+\addplot[redcurve,thick] coordinates {(180,.00585)(186,.01615)(192,.0358)(198,.0738)(204,.1355)(210,.2207)(216,.33135)(222,.45825)(228,.5807)(234,.69695)(240,.7943)(246,.87005)(252,.922)(258,.95455)(264,.9756)(270,.9875)(276,.9947)};\addlegendentry{$\beta=1.5$}
+\end{axis}\end{tikzpicture}
+\caption{Mean-matched first-passage CDF at the 500 cells/mm$^2$ boundary for three selected settings. Points from the six-month observation grid are connected for readability. Larger positive interaction gives a wider transition and the curves cross near the median.}\label{fig:cdf}
+\end{figure}
+
+At all three boundaries the estimated width increases monotonically over the six selected settings (Fig.~\ref{fig:width}). Relative to $\beta=-1$, at $\beta=1.5$ the width is greater by 69.3\%, 66.2\%, and 64.4\% at the 700, 500, and 400 boundaries, respectively. The separately seeded runs give similar widths; for the 500 boundary they range from 29.15 to 29.33 months at $\beta=-1$ and from 48.26 to 48.91 months at $\beta=1.5$. These are replicate ranges, not confidence intervals.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}\begin{axis}[reportaxis,xlabel={Interaction $\beta$},ylabel={90th--10th percentile (months)},xmin=-1.12,xmax=1.62,ymin=18,ymax=59,legend pos=north west]
+\addplot[greencurve,thick,mark=triangle*] coordinates {(-1,22.993543)(-.5,25.233450)(0,27.552262)(.5,30.659444)(1,34.498326)(1.5,38.922756)};\addlegendentry{700 cells/mm$^2$}
+\addplot[bluecurve,thick,mark=*] coordinates {(-1,29.240327)(-.5,31.160705)(0,33.892518)(.5,37.706711)(1,43.116628)(1.5,48.588590)};\addlegendentry{500 cells/mm$^2$}
+\addplot[redcurve,thick,mark=square*] coordinates {(-1,33.479205)(-.5,35.985628)(0,38.887519)(.5,42.880221)(1,48.367946)(1.5,55.056191)};\addlegendentry{400 cells/mm$^2$}
+\end{axis}\end{tikzpicture}
+\caption{Central 80\% first-passage widths under full mean matching. Each point averages the two replicate-specific width estimates. Monotone widening is an empirical pattern on the selected synthetic graph, not a general theorem.}\label{fig:width}
+\end{figure}
+
+At a fixed boundary, a larger width can increase early crossings while decreasing later cumulative crossings. For example, at 500 cells/mm$^2$ and month 210, the estimated CDF is 0.1316 for $\beta=0$ and 0.2207 for $\beta=1.5$; by month 240 the corresponding probabilities are 0.8748 and 0.7943. The sign of the difference reverses without changing the boundary (Fig.~\ref{fig:cdf}). The result is consistent with the two-node demonstration that the mean does not constrain every tail of the count law. It does not imply that the two-node ordering extends to all graph sizes or thresholds.
+
+\begin{table}[t]
+\centering\small
+\caption{Selected CDF differences relative to $\beta=0$ in percentage points, averaged over two runs.}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Boundary & Month & $\beta=-1$ & $\beta=1.5$\\\midrule
+700 cells/mm$^2$ & 180 & $+3.92$ & $-6.54$\\
+500 cells/mm$^2$ & 210 & $-3.37$ & $+8.91$\\
+500 cells/mm$^2$ & 240 & $+3.37$ & $-8.05$\\
+400 cells/mm$^2$ & 240 & $-3.29$ & $+8.80$\\\bottomrule
+\end{tabular}\label{tab:cdf}
+\end{table}
+
+\subsection*{Baseline-rate schedules and spatial interpretation}
+The time change requires materially different baseline schedules (Fig.~\ref{fig:hazard}). At month 180 the estimated baseline multipliers are 0.013893, 0.006397, and 0.002259 month$^{-1}$ for $\beta=-1,0,1.5$ respectively. Positive interaction increases loss intensity at a given state, so the calibrated baseline must compensate in order to preserve the expected count. The estimates trend upward in time for negative interaction and downward for positive interaction at the reported time points. This agrees qualitatively with Eq.~\eqref{eq:rate} and its bounds; the slight departure of the $\beta=0$ numerical derivative from $\mu$ comes from interpolation and numerical differentiation. These schedules are model-defined rather than directly measured biological hazards.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}\begin{axis}[reportaxis,xlabel={Calendar time (months)},ylabel={Baseline rate (month$^{-1}$)},xmin=55,xmax=365,ymin=0,ymax=.018,legend pos=north west,scaled y ticks=false,yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=3}]
+\addplot[bluecurve,thick,mark=*] coordinates {(60,.010105)(180,.013893)(360,.016004)};\addlegendentry{$\beta=-1$}
+\addplot[black,dashed,mark=triangle*] coordinates {(60,.006396)(180,.006397)(360,.006402)};\addlegendentry{$\beta=0$}
+\addplot[redcurve,thick,mark=square*] coordinates {(60,.003215)(180,.002259)(360,.001819)};\addlegendentry{$\beta=1.5$}
+\end{axis}\end{tikzpicture}
+\caption{Estimated deterministic baseline multipliers at three selected times, averaged over the two replications. Connecting lines guide the eye; the actual clock is computed by inverse interpolation.}\label{fig:hazard}
+\end{figure}
+
+Local feedback also changes spatial configuration. In the earlier endpoint-only analysis, at matched surviving-cell count the mean dead-dead edge ratio (observed dead-dead edges divided by the random-placement reference at the same count) was 0.998 for $\beta=0$ and 1.093 for $\beta=1.5$. This suggests local clustering under amplification in that experiment. The current report does not present a separately replicated full-trajectory spatial metric analysis. The first-passage results concern count distributions, with spatial interaction entering through the transition rates.
+
+\section*{Discussion}
+The primary mathematical result is a distinction between first-moment calibration and distributional calibration. Equation~\eqref{eq:clock} constructs an entire family of locally interacting processes that agree at every time on expected ECD, while Proposition 2 shows that their first-passage laws can differ even on a single edge. The 600-cell experiment demonstrates that this distinction is not limited to an extreme two-node system: median crossing times are nearly unchanged, yet the width of the crossing-time distribution varies substantially with interaction strength. For the chosen model, a mean curve alone is therefore insufficient to determine when a particular stochastic trajectory reaches a specified low-density boundary.
+
+This finding also corrects the interpretation of the endpoint-only experiment. Its earlier median separation was large, but matching at month 60 did not constrain later mean trajectories. After imposing full matching, the remaining signal is more strongly expressed through dispersion and early-versus-late crossing probabilities. Reporting only a mean ECD trajectory or only a median crossing time would miss this distinction. A risk-focused analysis should consider both typical times and distributional tails, with an explicit calibration constraint.
+
+Mechanistically, positive neighbor feedback can generate a mixture of histories: an initially concentrated loss pattern increases the hazards of adjacent survivors, while more isolated surviving configurations have lower intensities. This offers a qualitative explanation for widening distributions. Negative feedback tends to dampen local loss amplification. These interpretations are consistent with the simulated trends and edge example, but do not prove monotone dispersion for arbitrary graphs. It is possible that other degree distributions, spatial correlations in the initial state, or hazard functions yield different orderings. Furthermore, the common mean is obtained using a flexible baseline rate, so the non-identification statement is conditional on permitting that flexibility. If the baseline were known independently and restricted to a constant, the identifiability question would be different.
+
+Several limitations matter for biological interpretation. The periodic lattice has identical degree and no anatomical boundary; real endothelial cells exhibit irregular size, shape, adjacency, and local pathology. The fixed graph ignores migration, spreading, proliferation and tissue rearrangement. Loss is irreversible in the reduced model, unlike a tissue with repair or replacement. The interaction parameter is not estimated from any longitudinal observations. The reference parameters derive from published aggregate estimates rather than individual records. In particular, the effective net rate combines mechanisms that the underlying preprint could not separately identify. The exponential reference is a controlled comparator, not a validated 30-year ECD model; longitudinal clinical work documents deviations from a constant exponential rate \citep{riddlesworth}. Finally, ECD is not a complete functional measure, and the scenario boundaries are not clinical failure definitions \citep{lass,benetz}.
+
+The computational uncertainty analysis has a narrower scope than patient-level uncertainty. Separate calibration and validation samples reduce in-sample bias, and two independently seeded experiments support stability of the reported width estimates. However, uncertainty in $f$, $\mu$, topology, and the choice of hazard is not propagated. The reported standard errors are approximate and conditional; the calibration normalization induces dependencies that are not fully included. A nested calibration bootstrap or more independent calibration replicates would help quantify uncertainty in the entire inverse clock and first-passage CDF. Likewise, quantile estimates should be accompanied by Monte Carlo intervals in a future version. The present simulations justify a descriptive mathematical conclusion under specified parameters, not a statistically calibrated clinical risk interval.
+
+A useful next step would be to construct adjacency graphs from annotated specular-microscopy cell centroids and compare them to the periodic lattice while holding mean density constant. Spatial morphometry from cross-sectional images could constrain geometry and loss-pattern summaries, but could not on its own identify temporal neighbor feedback. Longitudinal cell-level data or well-designed perturbation studies would be needed for that inference. Alternative local hazards, heterogeneous degrees, patch-dependent vulnerability and explicit repair could test the sensitivity of the exact and numerical conclusions. When count recovery is possible, a first passage is no longer equivalent to a one-time lower-tail probability; that extension would require a different analysis.
+
+In conclusion, the exact time-change theorem and two-node witness establish that the complete mean-density trajectory can fail to identify threshold-crossing risk. The synthetic lattice experiments illustrate a residual change in dispersion under this stronger matching condition. These are complementary mathematical and computational results: the theorem establishes possibility, and the simulations quantify its magnitude for a particular model. Neither implies that neighbor-dependent endothelial loss has been measured in patients.
+
+\subsection*{Data and verification note}
+All numerical experiments use synthetic states on the stated lattice. No patient-level records or microscopy images were used. The two seeded run summaries and source implementation are retained in the research repository at the pinned analysis revision \texttt{7b866a9}; the full numerical report includes the corrected 61-point maximum residual and 29 passing local tests. Figures 1--4 redraw committed summaries rather than depicting clinical observations. Independent human mathematical review remains pending. AI tools assisted with mathematical exploration, code, computational checking, literature review and preparation of this draft; the author must independently verify and approve the final report in accordance with course requirements.
+
+\begin{thebibliography}{9}\small
+\bibitem{lass} Lass JH, Sugar A, Benetz BA, et al. (2010) Endothelial cell density to predict endothelial graft failure after penetrating keratoplasty. \emph{Arch Ophthalmol} 128:63--69. \href{https://doi.org/10.1001/archophthalmol.2010.128.63}{doi:10.1001/archophthalmol.2010.128.63}.
+\bibitem{riddlesworth} Riddlesworth TD, Kollman C, Lass JH, et al. (2014) A mathematical model to predict endothelial cell density following penetrating keratoplasty with selective dropout from graft failure. \emph{Invest Ophthalmol Vis Sci} 55:8409--8415. \href{https://doi.org/10.1167/iovs.14-15683}{doi:10.1167/iovs.14-15683}.
+\bibitem{diaz} D\'iaz ME, Ayala G, Quesada S, Mart\'inez-Costa L (2001) Testing abnormality in the spatial arrangement of cells in the corneal endothelium using spatial point processes. \emph{Stat Med} 20:3429--3439. \href{https://doi.org/10.1002/sim.931}{doi:10.1002/sim.931}.
+\bibitem{benetz} Benetz BA, Lass JH, Gal RL, et al. (2013) Endothelial morphometric measures to predict endothelial graft failure after penetrating keratoplasty. \emph{JAMA Ophthalmol} 131:601--608. \href{https://doi.org/10.1001/jamaophthalmol.2013.1693}{doi:10.1001/jamaophthalmol.2013.1693}.
+\bibitem{chuter} Chuter B, Kayarian FB, Hassan S, et al. (2026) A mechanistic digital twin of the corneal endothelium separates early postoperative and long-term endothelial cell loss after keratoplasty. \emph{Research Square}, preprint, November 13. \href{https://doi.org/10.21203/rs.3.rs-11570113/v1}{doi:10.21203/rs.3.rs-11570113/v1}.
+\bibitem{gillespie} Gillespie DT (1976) A general method for numerically simulating the stochastic time evolution of coupled chemical reactions. \emph{J Comput Phys} 22:403--434. \href{https://doi.org/10.1016/0021-9991(76)90041-3}{doi:10.1016/0021-9991(76)90041-3}.
+\end{thebibliography}
+\end{document}
