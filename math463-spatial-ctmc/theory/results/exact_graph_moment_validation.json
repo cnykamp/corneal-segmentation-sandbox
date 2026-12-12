@@ -108,6 +108,8 @@
     "factorial_moment_bounds": true,
     "exact_mean_match": true,
     "pairwise_covariance_nonnegative_for_nonnegative_beta": true,
+    "convex_order_vs_matched_poisson_binomial": true,
+    "sitewise_variance_and_endpoint_bounds": true,
     "vertex_transitive_equal_marginals": true,
     "vertex_transitive_variance_bound": true,
     "vertex_transitive_endpoint_bounds": true
@@ -137,5 +139,5 @@
       "cdf_difference": -0.05433006448925137
     }
   ],
-  "interpretation": "Theorem A bounds were checked for all graph families and beta values. For beta>=0, pairwise association was checked numerically; on the vertex-transitive cycle, complete graph, and triangular torus, the variance and endpoint inequalities were checked. The interior CDF sign change demonstrates why Theorem B does not order intermediate thresholds."
+  "interpretation": "Theorem A bounds were checked for all graph families and beta values. For beta>=0, pairwise association, sitewise variance/endpoint inequalities, and all integer stop-loss/shortfall inequalities against the matched Poisson-binomial law were checked on every graph family. On the vertex-transitive cycle, complete graph, and triangular torus, the homogeneous binomial comparisons were also checked. The interior CDF sign change demonstrates why convex order does not order intermediate threshold probabilities pointwise."
 }

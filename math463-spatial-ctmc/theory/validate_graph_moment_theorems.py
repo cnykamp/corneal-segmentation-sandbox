@@ -157,6 +157,13 @@ def pairwise_covariances(probabilities, masks, marginals):
     return covariances or [0.0]
 
 
+def poisson_binomial_pmf(marginals):
+    probabilities = np.array([1.0], dtype=np.float64)
+    for p in marginals:
+        probabilities = np.convolve(probabilities, [1.0 - p, p])
+    return probabilities
+
+
 def run():
     OUT.mkdir(parents=True, exist_ok=True)
     rows = []
@@ -165,6 +172,8 @@ def run():
         "factorial_moment_bounds": True,
         "exact_mean_match": True,
         "pairwise_covariance_nonnegative_for_nonnegative_beta": True,
+        "convex_order_vs_matched_poisson_binomial": True,
+        "sitewise_variance_and_endpoint_bounds": True,
         "vertex_transitive_equal_marginals": True,
         "vertex_transitive_variance_bound": True,
         "vertex_transitive_endpoint_bounds": True,
@@ -225,6 +234,8 @@ def run():
                         })
 
                 marginals = site_marginals(probability, masks, n)
+                p_zero = float(probability[0])
+                p_full = float(probability[-1])
                 covariances = pairwise_covariances(
                     probability, masks, marginals
                 )
@@ -232,6 +243,62 @@ def run():
                 if beta >= 0.0 and min_cov < -TOL:
                     checks["pairwise_covariance_nonnegative_for_nonnegative_beta"] = False
                     raise AssertionError((graph_name, beta, t, min_cov))
+
+                count_support = np.arange(n + 1, dtype=np.float64)
+                interacting_count_pmf = np.bincount(
+                    counts, weights=probability, minlength=n + 1
+                )
+                independent_count_pmf = poisson_binomial_pmf(marginals)
+                poisson_binomial_variance = float(np.sum(
+                    marginals * (1.0 - marginals)
+                ))
+                p_zero_poisson_binomial = float(np.prod(1.0 - marginals))
+                p_full_poisson_binomial = float(np.prod(marginals))
+                stop_loss_gaps = []
+                shortfall_gaps = []
+                for threshold in range(n + 1):
+                    interacting_stop_loss = float(
+                        np.maximum(count_support - threshold, 0.0)
+                        @ interacting_count_pmf
+                    )
+                    independent_stop_loss = float(
+                        np.maximum(count_support - threshold, 0.0)
+                        @ independent_count_pmf
+                    )
+                    interacting_shortfall = float(
+                        np.maximum(threshold - count_support, 0.0)
+                        @ interacting_count_pmf
+                    )
+                    independent_shortfall = float(
+                        np.maximum(threshold - count_support, 0.0)
+                        @ independent_count_pmf
+                    )
+                    stop_loss_gaps.append(
+                        interacting_stop_loss - independent_stop_loss
+                    )
+                    shortfall_gaps.append(
+                        interacting_shortfall - independent_shortfall
+                    )
+                min_stop_loss_gap = float(min(stop_loss_gaps))
+                min_shortfall_gap = float(min(shortfall_gaps))
+                if beta >= 0.0:
+                    if variance < poisson_binomial_variance - TOL:
+                        checks["sitewise_variance_and_endpoint_bounds"] = False
+                        raise AssertionError((graph_name, beta, t, variance,
+                                              poisson_binomial_variance))
+                    if (p_zero < p_zero_poisson_binomial - TOL
+                            or p_full < p_full_poisson_binomial - TOL):
+                        checks["sitewise_variance_and_endpoint_bounds"] = False
+                        raise AssertionError((graph_name, beta, t, p_zero,
+                                              p_zero_poisson_binomial, p_full,
+                                              p_full_poisson_binomial))
+                    if min_stop_loss_gap < -TOL or min_shortfall_gap < -TOL:
+                        checks["convex_order_vs_matched_poisson_binomial"] = False
+                        raise AssertionError({
+                            "graph": graph_name, "beta": beta, "time": t,
+                            "minimum_stop_loss_gap": min_stop_loss_gap,
+                            "minimum_shortfall_gap": min_shortfall_gap,
+                        })
 
                 p = P0 * math.exp(-MU * t)
                 independent_variance = n * p * (1.0 - p)
@@ -269,15 +336,20 @@ def run():
                     "target_mean": target,
                     "variance": variance,
                     "independent_variance": independent_variance,
+                    "poisson_binomial_variance": poisson_binomial_variance,
                     "variance_ratio_vs_independent": (
                         variance / independent_variance
                         if independent_variance > 0 else 1.0
                     ),
                     "p_zero": p_zero,
                     "p_zero_independent": independent_p_zero,
+                    "p_zero_poisson_binomial": p_zero_poisson_binomial,
                     "p_all_alive": p_full,
                     "p_all_alive_independent": independent_p_full,
+                    "p_all_alive_poisson_binomial": p_full_poisson_binomial,
                     "minimum_pairwise_covariance": min_cov,
+                    "minimum_stop_loss_gap_vs_poisson_binomial": min_stop_loss_gap,
+                    "minimum_shortfall_gap_vs_poisson_binomial": min_shortfall_gap,
                     "marginal_spread": marginal_spread,
                     "minimum_factorial_lower_slack": min(lower_slacks),
                     "minimum_factorial_upper_slack": min(upper_slacks),
@@ -334,10 +406,13 @@ def run():
         "interior_threshold_sign_change": selected,
         "interpretation": (
             "Theorem A bounds were checked for all graph families and beta values. "
-            "For beta>=0, pairwise association was checked numerically; on the "
+            "For beta>=0, pairwise association, sitewise variance/endpoint inequalities, "
+            "and all integer stop-loss/shortfall inequalities against the matched "
+            "Poisson-binomial law were checked on every graph family. On the "
             "vertex-transitive cycle, complete graph, and triangular torus, the "
-            "variance and endpoint inequalities were checked. The interior CDF "
-            "sign change demonstrates why Theorem B does not order intermediate thresholds."
+            "homogeneous binomial comparisons were also checked. The interior CDF "
+            "sign change demonstrates why convex order does not order intermediate "
+            "threshold probabilities pointwise."
         ),
     }
     (OUT / "exact_graph_moment_validation.json").write_text(

@@ -259,12 +259,14 @@ The independent reference has iid Bernoulli(\(p(t)\)) survivors, so
 \(\{N(t)=0\}\) and \(\{N(t)\le n-1\}\); the latter is the complement
 of \(\{N(t)=n\}\). This proves (10). \(\square\)
 
-### General association corollary for irregular graphs
+### General association and convex-order corollary for irregular graphs
 
 The association part of the proof does not require vertex transitivity or
 identical initial survival probabilities. For any finite graph, any
-\(eta\ge0\), and any independent (possibly non-identically distributed)
-Bernoulli initial indicators, let \(p_i(t)=\mathbb P(X_i(t)=1)\). Then
+\(\beta\ge0\), and any independent (possibly non-identically distributed)
+Bernoulli initial indicators, let
+\(p_i(t)=\mathbb P(X_i(t)=1)\). The law of the survivor vector remains
+associated. In particular,
 \[
 \operatorname{Var}(N(t))\ge\sum_i p_i(t)(1-p_i(t)),
 \]
@@ -272,18 +274,56 @@ Bernoulli initial indicators, let \(p_i(t)=\mathbb P(X_i(t)=1)\). Then
 \mathbb P(N(t)=0)\ge\prod_i(1-p_i(t)),\qquad
 \mathbb P(N(t)=n)\ge\prod_i p_i(t).
 \]
-These compare the interacting process with the product measure having its
-own site-specific marginals. They do not by themselves compare the count
-variance or endpoint probabilities with a homogeneous binomial law at the
-same total mean. Vertex transitivity and identical initial marginals are
-what make that stronger comparison possible in Theorem B.
+
+A stronger distributional comparison follows from the classical
+association-to-supermodular-order theorem of Christofides and Vaggelatou
+(2004). Let \(Y_i(t)\) be independent Bernoulli variables with
+\(\mathbb P(Y_i(t)=1)=p_i(t)\), and let
+\(N_{\mathrm{PB}}(t)=\sum_iY_i(t)\), the Poisson-binomial count with the
+same site-specific marginals. Association implies that the survivor vector
+is larger than its independent marginal copy in supermodular order.
+For every increasing convex function \(\phi\), the composition
+\(x\mapsto\phi(\sum_i x_i)\) is supermodular. Thus the interacting
+count is larger in increasing-convex order; since the two counts have the
+same mean,
+\[
+N(t)\succeq_{\mathrm{cx}}N_{\mathrm{PB}}(t). \tag{11}
+\]
+Here \(\succeq_{\mathrm{cx}}\) denotes the usual convex order: the
+interacting count has at least as large an expectation for every convex
+function. In particular, for every real threshold \(r\),
+\[
+\mathbb E[(r-N(t))_+]\ge
+\mathbb E[(r-N_{\mathrm{PB}}(t))_+],
+\]
+and
+\[
+\mathbb E[(N(t)-r)_+]\ge
+\mathbb E[(N_{\mathrm{PB}}(t)-r)_+].
+\]
+Thus positive neighbor amplification increases expected shortfall below
+any count threshold, as well as upper-tail stop-loss risk, relative to
+independent cells with the same site-level survival probabilities.
+
+On a vertex-transitive graph with iid initial survival, all \(p_i(t)\)
+are equal to \(p(t)=p_0e^{-\mu t}\), so
+\(N_{\mathrm{PB}}(t)\sim\operatorname{Binomial}(n,p(t))\). Therefore
+Theorem B's count is larger in convex order than the homogeneous
+independent benchmark. Vertex transitivity is needed for this binomial
+specialization, not for the Poisson-binomial comparison (11).
+
+Convex order is stronger than a variance comparison, but it does **not**
+order the pointwise CDF \(\mathbb P(N(t)\le r)\) at every intermediate
+threshold. The exact six-cycle example below has an interior-threshold
+CDF difference that changes sign over time; this is fully consistent
+with convex order.
 
 ### Why the assumptions matter
 
 - **Vertex transitivity** makes all marginal survival probabilities equal.
-  On an irregular graph, association still yields nonnegative pairwise
-  covariances for \(\beta\ge0\), but unequal marginals mean (7) need not
-  compare against the binomial law with the same total mean.
+  On an irregular graph, the general comparison is with the Poisson-binomial
+  law having the same site-specific marginals, not necessarily a homogeneous
+  binomial law determined by the total mean.
 - **The sign restriction \(\beta\ge0\)** is essential to this attractiveness
   argument. The theorem says nothing corresponding for \(\beta<0\).
 - **The independent product initial condition** supplies association; identical
@@ -294,8 +334,9 @@ what make that stronger comparison possible in Theorem B.
   threshold even on a cycle.
 
 The inequalities are weak; strictness is not claimed without additional
-conditions. The variance inequality is a statement about count
-overdispersion, not a complete convex-order comparison.
+conditions. The convex-order result is a comparison with the independent
+marginal copy; it is not a pointwise ordering of intermediate-threshold
+first-passage CDFs.
 
 ## 4. Exact finite-state validation design
 
@@ -311,9 +352,10 @@ For each graph and each \(\beta\in\{-1,0,0.75,1.5\}\), it:
 2. solves for the operational time matching the target mean at calendar
    times 0, 1, 60, 180, and 360 months;
 3. checks the mean identity and every factorial-moment bound (4);
-4. checks pairwise association for \(\beta\ge0\);
-5. on the vertex-transitive graphs, checks equal marginals, the variance
-   bound (7), and endpoint probability bounds (8)–(9);
+4. checks pairwise association and convex-order stop-loss inequalities
+   against the matched Poisson-binomial law for \(\beta\ge0\);
+5. on the vertex-transitive graphs, checks equal marginals, the binomial
+   variance and endpoint probability bounds (7)–(9);
 6. records count-CDF differences at every threshold, without assuming
    their signs.
 
@@ -333,9 +375,12 @@ functions or hitting distributions equal.
 The association input in Theorem B is classical, not new: Harris (1977)
 proved preservation of association for attractive Markov processes;
 Liggett (2006) discusses the corresponding spin-system result. The
-candidate contribution is the explicit verification of attractiveness for
-this neighbor-amplified pure-death generator and the consequences for
-mean-matched survivor-count variance and the two endpoint hitting events.
+association-to-supermodular/convex-order implication is also classical
+(Christofides & Vaggelatou, 2004). The candidate contribution is the
+explicit verification of attractiveness for this neighbor-amplified
+pure-death generator and the resulting mean-matched Poisson-binomial /
+binomial convex-order comparison, expected-shortfall inequalities, and
+endpoint hitting-event inequalities.
 
 Theorem A is a generator-derived, graph-uniform hierarchy specialized to
 the mean-matched local-loss process. Falling-factorial moment methods are
@@ -365,11 +410,15 @@ can change in first-passage laws after exact first-moment matching.
    451–454. https://doi.org/10.1214/aop/1176995804
 3. Liggett, T. M. (2006). Conditional association and spin systems.
    *ALEA*, 1, 1–19. https://arxiv.org/abs/math/0507392
-4. Strinkovsky, L., Havkin, E., Shalom-Feuerstein, R., & Savir, Y. (2021).
+4. Christofides, T. C., & Vaggelatou, E. (2004). A connection between
+   supermodular ordering and positive/negative association.
+   *Journal of Multivariate Analysis*, 88(1), 138–151.
+   https://doi.org/10.1016/S0047-259X(03)00064-2
+5. Strinkovsky, L., Havkin, E., Shalom-Feuerstein, R., & Savir, Y. (2021).
    Spatial correlations constrain cellular lifespan and pattern formation
    in corneal epithelium homeostasis. *eLife*, 10, e56404.
    https://doi.org/10.7554/eLife.56404
-5. GEOCEM (2026). Spatio-temporal stochastic modelling of the human corneal
+6. GEOCEM (2026). Spatio-temporal stochastic modelling of the human corneal
    endothelium. Research-program description, École des Mines de Saint-Étienne.
    https://emploi.abg.asso.fr/en/candidatOffres/show/id_offre/141044
 
@@ -383,7 +432,9 @@ submission:
 - verify the exact finite-state code against a separately written generator;
 - decide whether Theorem A or Theorem B is the principal result after a
   full literature review;
-- state clearly that Theorem B applies to vertex-transitive graphs and
-  iid initial loss, and does not order interior thresholds;
+- state clearly that the Poisson-binomial convex-order result requires an
+  independent product initial law and beta >= 0, while the homogeneous
+  binomial specialization additionally requires vertex transitivity and
+  identical initial marginals; it does not order intermediate-threshold CDFs;
 - keep the empirical OSF morphology analysis separate: it is cross-sectional
   and does not estimate beta or longitudinal loss.
