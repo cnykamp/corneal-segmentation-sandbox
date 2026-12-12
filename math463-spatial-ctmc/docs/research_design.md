@@ -6,11 +6,13 @@
 
 ## Primary question
 
-After matching expected ECD at the 60-month observation endpoint, how does local dependence between cell-loss events alter the subsequent distribution of time to a low-density boundary?
+Can local dependence between cell-loss events alter the distribution of time to a low-density boundary even after the independent and interacting models are calibrated to the same entire expected-ECD trajectory, rather than only one follow-up endpoint?
+
+The original v0.4 experiment remains the endpoint-matched baseline. The new extension uses a deterministic, beta-specific time change to match the full reference mean curve at every calendar time.
 
 ## Hypothesis
 
-A model with local dependence can produce a different distribution of low-density first-passage times from an independent-loss model, even when both are calibrated to the same mean ECD at the 60-month follow-up endpoint. The direction and magnitude of this difference are model-dependent and must be measured, not assumed.
+Full-trajectory mean matching does not determine the first-passage distribution. A locally interacting process can have the same expected ECD at every time as the independent reference while retaining different variance, count distributions, and low-density first-passage probabilities. An exact two-node calculation now establishes this separation analytically; the 600-cell lattice experiment measures its magnitude under the project's sensitivity scenarios.
 
 ## Mathematical model
 
@@ -40,6 +42,10 @@ E[τ_n_c | N(0)=m] = (1/λ₀) Σ_{k=n_c+1}^{m} 1/k.
 
 For β ≠ 0, the total hazard depends on spatial configuration, and first-passage distributions are estimated by Monte Carlo simulation.
 
+### Full-trajectory mean-matching extension
+
+For each β, first simulate the unit-baseline process in operational time s and estimate its population mean M_β(s)=E[N(s)]. Define the unique deterministic clock θ_β(t)=M_β^{-1}(N₀(1-f)exp(-λ_ref t)). The time-changed process X_β(θ_β(t)) then has exactly the independent reference mean at every calendar time. Equivalently, the original local generator is multiplied by the deterministic, β-specific baseline rate λ₀,β(t)=θ_β'(t). This is a law-level calibration device, not state feedback and not a patient-level fitted hazard. See docs/full_trajectory_mean_matching.md for the proposition and exact two-node counterexample.
+
 ## Parameterization and units
 
 Starting reference values are drawn from the uploaded 2026 Chuter et al. preprint: donor ECD 2,664.7 cells/mm², early postoperative loss fraction 0.211, and net long-term ECD-loss rate 0.0064 month⁻¹ (reported 95% interval 0.0053–0.0076). Because the reduced model omits proliferation and guttae formation, 0.0064 month⁻¹ is treated as an effective net-loss hazard, not a separately identified cell-death rate.
@@ -53,6 +59,9 @@ The spatial coefficient β is varied over negative and positive values as compet
 - Probability of crossing each boundary by 5, 10, 15, and 30 years.
 - Dead-dead edge ratio and largest connected dead component in simulated loss states at matched global density.
 - Change in long-horizon first-passage distribution after matching mean ECD at 60 months.
+- Change in first-passage CDFs after matching the entire expected-ECD trajectory.
+- The β-specific deterministic baseline-rate schedule required for full-trajectory matching.
+- Validation-sample mean residuals and uncertainty after the independent calibration sample has fixed the time change.
 
 ## Interpretation of thresholds
 
@@ -76,4 +85,5 @@ A separate 160-image GitHub semantic-mask corpus is retained as a secondary smok
 - β is hypothetical and not identified from ECD alone.
 - Hexagonal periodic graph is an idealization.
 - Long-horizon threshold projections exceed the short clinical calibration horizon and are scenario analyses.
+- The full-trajectory time change is a model-comparison control derived from each model's own population mean; it is not an empirically estimated clinical hazard schedule.
 - Density alone is an imperfect proxy for endothelial function and clinical graft clarity.

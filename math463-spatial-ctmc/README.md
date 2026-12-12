@@ -4,9 +4,9 @@ This folder contains the mathematical modeling project, reproducible sensitivity
 
 ## Research question
 
-After matching expected endothelial cell density (ECD) at the 60-month endpoint, how does local dependence between cell-loss events alter the subsequent distribution of time to a low-density boundary?
+Can local dependence alter low-density first-passage distributions even when the independent and interacting models have the same entire expected-ECD trajectory?
 
-The project does not claim to be the first spatial corneal model. Its narrow contribution is a controlled comparison of independent and locally dependent loss processes, including first-passage distributions after matching one mean-ECD endpoint.
+The original v0.4 experiment matches the 60-month endpoint. A new extension uses a deterministic, beta-specific time change to match the full reference mean curve at every calendar time. An exact two-node counterexample shows that first-passage distributions can still differ. The project does not claim to be the first spatial corneal model; its contribution is a controlled mathematical comparison of independent and locally dependent loss processes under increasingly strong mean-matching constraints.
 
 ## Model
 
@@ -23,7 +23,7 @@ The process is simulated with Gillespie's direct method. β is a sensitivity par
 
 ## Current results and interpretation
 
-The current simulation uses a synthetic 600-node periodic degree-six graph. For each β, λ₀ is calibrated to match the independent reference model's expected survivor count at month 60. The full trajectory is not matched.
+The original v0.4 simulation uses a synthetic 600-node periodic degree-six graph and calibrates a constant λ₀ at month 60. A separate full-trajectory extension estimates each β-specific operational-time clock and matches the expected survivor count at all calendar observation times. The endpoint-only and full-trajectory experiments are kept separate.
 
 For the 500-cells/mm² scenario boundary, median first-passage times are approximately:
 - β = −1.0: 293.4 months
@@ -31,6 +31,10 @@ For the 500-cells/mm² scenario boundary, median first-passage times are approxi
 - β = +1.5: 169.7 months
 
 These are Monte Carlo scenario outputs, not clinical forecasts. The boundary is illustrative, not a graft-failure definition.
+
+## Full-trajectory extension
+
+The deterministic time-change theorem and exact two-node counterexample are documented in docs/full_trajectory_mean_matching.md. The reproducible runner is scripts/run_full_trajectory_mean_matching.py; scripts/summarize_full_trajectory_mean_matching.py aggregates independent runs and generates figures. Two independent 5,000-calibration/10,000-validation replications show that full mean matching nearly fixes the median while local interaction changes first-passage dispersion by 64–69%. Full numerical results are in results/full_trajectory_mean_matching.md, with aggregate CSVs and figures under results/full_trajectory_mean_matching_aggregate/. This is a model-comparison calibration, not a patient-level fit.
 
 ## Data plan
 
@@ -50,4 +54,4 @@ The editable PowerPoint and PDF are delivered separately in ChatGPT; this reposi
 
 ## Reproduction
 
-Install dependencies from requirements.txt, then run the experiment script and test suite. Do not include raw patient or microscopy files in Git.
+Install dependencies from requirements.txt, then run scripts/run_experiments.py or scripts/run_full_trajectory_mean_matching.py and execute pytest -q (26 tests currently pass). Do not include raw patient or microscopy files in Git.
