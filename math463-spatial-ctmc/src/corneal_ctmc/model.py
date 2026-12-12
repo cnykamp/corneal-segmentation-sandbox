@@ -161,7 +161,7 @@ def make_initial_state(n_cells: int, early_loss_fraction: float, seed: int) -> n
 def simulate_many(neighbours: np.ndarray, degrees: np.ndarray, beta: float, lambda0: float,
                   early_loss_fraction: float, thresholds: Iterable[int],
                   observation_times: Iterable[float], tmax: float,
-                  n_replicates: int, seed: int = 12345):
+                  n_replicates: int, seed: int = 12345, seed_pairs=None):
     """Run independent Monte Carlo replicates; return counts, taus, final states."""
     thresholds = np.asarray(tuple(thresholds), dtype=np.int64)
     observation_times = np.asarray(tuple(observation_times), dtype=np.float64)
@@ -170,10 +170,19 @@ def simulate_many(neighbours: np.ndarray, degrees: np.ndarray, beta: float, lamb
     taus = np.empty((n_replicates, thresholds.size), dtype=np.float64)
     final_states = np.empty((n_replicates, n_cells), dtype=np.uint8)
     final_times = np.empty(n_replicates, dtype=np.float64)
-    seed_rng = np.random.default_rng(seed)
+    if seed_pairs is None:
+        # Preserve legacy historical replay for callers that do not specify a plan.
+        seed_rng = np.random.default_rng(seed)
+        seed_pairs = seed_rng.integers(1, 2**31 - 1, size=(n_replicates, 2))
+    else:
+        seed_pairs = np.asarray(seed_pairs)
+        if (seed_pairs.shape != (n_replicates, 2)
+            or not np.issubdtype(seed_pairs.dtype, np.integer)
+            or np.any(seed_pairs < 1) or np.any(seed_pairs >= 2**31-1)
+            or np.unique(seed_pairs).size != seed_pairs.size):
+            raise ValueError("Explicit seed pairs must be in range and unique across roles")
     for r in range(n_replicates):
-        init_seed = int(seed_rng.integers(1, 2**31 - 1))
-        event_seed = int(seed_rng.integers(1, 2**31 - 1))
+        init_seed, event_seed = map(int, seed_pairs[r])
         initial = make_initial_state(n_cells, early_loss_fraction, init_seed)
         c, tau, final_alive, final_t = _simulate_ctmc(
             neighbours, degrees, initial, float(beta), float(lambda0), thresholds,

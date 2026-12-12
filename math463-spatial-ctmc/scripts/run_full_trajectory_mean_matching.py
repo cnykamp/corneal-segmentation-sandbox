@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from corneal_ctmc.mean_matching import MeanMatchedClock  # noqa: E402
+from corneal_ctmc.seed_plan import build_seed_plan
 from corneal_ctmc.model import hexagonal_torus, simulate_many  # noqa: E402
 
 
@@ -57,14 +58,23 @@ def main():
     )
     parser.add_argument(
         "--output-dir",
-        default=str(ROOT / "results" / "full_trajectory_mean_matching_2026-12-12"),
+        default=None,
     )
     parser.add_argument("--calibration-replicates", type=int, default=400)
     parser.add_argument("--validation-replicates", type=int, default=800)
     parser.add_argument("--s-max", type=float, default=12.0)
     parser.add_argument("--s-grid-points", type=int, default=1201)
     parser.add_argument("--seed", type=int, default=20261212)
+    parser.add_argument("--seed-plan-master", type=int, default=2026121401)
+    parser.add_argument("--seed-plan-slot", type=int, choices=(0,1), default=None)
+    parser.add_argument("--legacy-seeds", action="store_true")
     args = parser.parse_args()
+    if args.output_dir is None:
+        parser.error("Specify --output-dir explicitly to preserve archived runs")
+    if Path(args.output_dir).exists() and any(Path(args.output_dir).iterdir()):
+        parser.error("Output directory must be empty to avoid overwriting research evidence")
+    if args.legacy_seeds == (args.seed_plan_slot is not None):
+        parser.error("Choose exactly one: --seed-plan-slot {0,1} or --legacy-seeds")
 
     if args.calibration_replicates < 2 or args.validation_replicates < 2:
         raise ValueError("Use at least two calibration and validation replicates.")
@@ -81,6 +91,11 @@ def main():
     mu = float(cfg["effective_net_loss_rate_per_month"])
     initial_mean = n_cells * (1.0 - early_loss)
     betas = [float(value) for value in cfg["interaction_betas"]]
+    plan, plan_hash = (None,None) if args.legacy_seeds else build_seed_plan(
+        args.seed_plan_master, betas, args.calibration_replicates,
+        args.validation_replicates)
+    def planned(k, role):
+        return None if plan is None else plan[args.seed_plan_slot,k,role]
     threshold_density = [
         float(value) for value in cfg["density_thresholds_cells_per_mm2"]
     ]
@@ -131,6 +146,7 @@ def main():
                 tmax=float(args.s_max),
                 n_replicates=int(args.calibration_replicates),
                 seed=int(args.seed + 100000 + 10000 * beta_index),
+                seed_pairs=planned(beta_index,"cal"),
             )
             calibration_mean = np.mean(calibration_counts, axis=0)
             if calibration_mean[0] <= 0.0:
@@ -182,6 +198,7 @@ def main():
             tmax=float(operational_observation_times[-1]),
             n_replicates=int(args.validation_replicates),
             seed=int(args.seed + 200000 + 10000 * beta_index),
+            seed_pairs=planned(beta_index,"val"),
         )
         validation_mean = np.mean(validation_counts, axis=0)
         validation_se = np.std(validation_counts, axis=0, ddof=1) / math.sqrt(
@@ -328,6 +345,11 @@ def main():
             "points": int(args.s_grid_points),
         },
         "seed": int(args.seed),
+        "seed_allocation": "legacy_with_replacement" if plan is None else "shared_without_replacement_PCG64",
+        "seed_plan_master": None if plan is None else args.seed_plan_master,
+        "seed_plan_slot": args.seed_plan_slot,
+        "seed_plan_sha256": plan_hash,
+        "numpy_version": np.__version__,
         "calibration_method": (
             "Independent unit-baseline CTMC sample; empirical mean curve normalized "
             "at s=0 to the known initial expectation. Beta=0 uses the exact "

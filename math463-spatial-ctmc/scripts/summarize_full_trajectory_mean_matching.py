@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -10,6 +11,8 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from corneal_ctmc.seed_plan import validate_two_slot_metadata
 RESULTS = ROOT / "results"
 RUN_DIRS = [
     RESULTS / "full_trajectory_mean_matching_2026-12-12_v2",
@@ -37,6 +40,7 @@ def load_runs():
             frame = pd.read_csv(run_dir / f"{name}.csv")
             frame["replicate_seed"] = seed
             frames[name].append(frame)
+    validate_two_slot_metadata(metadata)
     return {name: pd.concat(parts, ignore_index=True) for name, parts in frames.items()}, metadata
 
 
@@ -266,6 +270,16 @@ def make_figures(mean, summary, cdf, hazard):
 
 
 def main():
+    import argparse
+    global RUN_DIRS, OUT
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--run-dirs", nargs=2, type=Path)
+    parser.add_argument("--output-dir", type=Path)
+    args=parser.parse_args()
+    if args.run_dirs:
+        RUN_DIRS=args.run_dirs
+    if args.output_dir:
+        OUT=args.output_dir
     OUT.mkdir(parents=True, exist_ok=True)
     frames, metadata = load_runs()
     mean, summary, cdf, differences, hazard = aggregate(frames)

@@ -12,7 +12,10 @@ from scipy.optimize import brentq
 ROOT = Path(__file__).resolve().parents[1]
 R = ROOT / "results"
 P = R / "full_trajectory_mean_matching_aggregate"
-TEX = (ROOT / "docs/math463_research_report.tex").read_text()
+# This audit is intentionally tied to the historical with-replacement run.
+import subprocess
+TEX = subprocess.check_output(["git", "-C", str(ROOT), "show",
+    "c3b64d2e6a4ca7d97a7c6448036477e6f376b465:math463-spatial-ctmc/docs/math463_research_report.tex"], text=True)
 cfg = json.loads((ROOT / "config/default.json").read_text())
 n, D, f, mu = 600, 2664.7, .211, .0064
 assert cfg["n_rows"] * cfg["n_cols"] == n
