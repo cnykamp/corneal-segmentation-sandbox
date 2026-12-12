@@ -76,12 +76,12 @@ The unit-baseline CTMC is simulated in operational time. Evaluating it at theta_
 
 Across both independent repetitions:
 
-- The largest absolute validation mean residual at any beta/time point was 0.47 cells.
-- The largest standardized residual using the combined calibration-plus-validation standard error was 2.57.
+- The largest absolute validation mean residual at any beta/time point was 0.522 cells.
+- The largest standardized residual using the combined calibration-plus-validation standard error was 2.679.
 - The maximum beta-specific standardized residual after averaging the two repetitions was 1.88.
 - The calibration standard error uses a delta-method approximation and treats the initial normalization factor as fixed.
 
-The mean trajectory is therefore matched to sub-cell accuracy at the configured observation times, within the estimated Monte Carlo uncertainty. This is not a claim of exact finite-sample matching; the exact identity belongs to the population-level time-change proposition.
+The mean trajectory is matched to sub-cell accuracy at the 61 configured observation times. Standardized residuals are descriptive, not a simultaneous coverage test; the uncertainty approximation treats the initial normalization as fixed. This is not a claim of exact finite-sample matching; the exact identity belongs to the population-level time-change proposition.
 
 ## 4. First-passage distribution results
 
@@ -175,7 +175,7 @@ From the math463-spatial-ctmc directory:
 
     python scripts/summarize_full_trajectory_mean_matching.py
 
-The full project test suite passed 26/26 tests after the extension was added. The aggregate CSVs and figures are in full_trajectory_mean_matching_aggregate/. Raw per-run CSVs and metadata are retained in the two replicate directories.
+The full project test suite passed 29/29 tests after the extension was added. The aggregate CSVs and figures are in full_trajectory_mean_matching_aggregate/. Raw per-run CSVs and metadata are retained in the two replicate directories.
 
 ## 9. Figures
 

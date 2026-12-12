@@ -44,7 +44,7 @@ The β = 0 simulated mean first-passage time was 225.03 months, compared with a 
 
 The deterministic inverse-mean clock theta_beta(t)=M_beta^{-1}(m0 exp(-mu t)) makes each interacting CTMC match the independent reference expected survivor count at every calendar time. The exact two-node edge-graph witness proves that this does not identify first-passage distributions. The state probabilities and matched-mean identity were independently cross-checked against a 3-by-3 matrix exponential.
 
-Two independent 600-cell calibration/validation replications were completed (5,000 calibration trajectories and 10,000 separate validation trajectories per nonzero beta, with analytic calibration at beta=0). The largest absolute validation mean residual was 0.47 cells; the largest standardized residual using combined calibration-plus-validation uncertainty was 2.57. All validation paths crossed all three scenario boundaries by 360 months.
+Two independent 600-cell calibration/validation replications were completed (5,000 calibration trajectories and 10,000 separate validation trajectories per nonzero beta, with analytic calibration at beta=0). The largest absolute validation mean residual was 0.522 cells; the largest standardized residual using combined calibration-plus-validation uncertainty was 2.679. All validation paths crossed all three scenario boundaries by 360 months.
 
 The first-passage medians are nearly invariant across beta, while distributional dispersion changes materially:
 

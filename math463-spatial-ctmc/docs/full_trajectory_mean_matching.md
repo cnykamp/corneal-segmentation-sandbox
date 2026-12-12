@@ -229,11 +229,11 @@ For each nonzero beta:
 
 For beta=0, the analytic independent mean curve is used rather than an estimated calibration curve. The calibration and validation samples have separate deterministic seeds.
 
-The unit-baseline simulation is mathematically equivalent to a calendar-time CTMC with the deterministic multiplier lambda_0,beta(t)=theta_beta'(t). The runner estimates theta from a calibration sample and holds that clock fixed when validating. Thus the finite Monte Carlo output is approximate even though the population-level proposition is exact.
+At the population level the unit-baseline simulation is mathematically equivalent to a calendar-time CTMC with the deterministic multiplier lambda_0,beta(t)=theta_beta'(t). An empirical inverse can have jumps at flat calibration levels and is not necessarily differentiable there. The runner estimates theta from a calibration sample and holds that clock fixed when validating. Thus the finite Monte Carlo output is approximate even though the population-level proposition is exact.
 
 ## 6. Numerical result summary
 
-Two independent runs used 5,000 calibration trajectories per interacting beta and 10,000 separate validation trajectories per beta. Across all beta values, the largest absolute validation mean residual was 0.47 cells; the largest combined calibration/validation standardized residual was 2.57. All validation trajectories crossed all three scenario boundaries by 360 months.
+Two independent runs used 5,000 calibration trajectories per interacting beta and 10,000 separate validation trajectories per beta. Across all beta values, the largest absolute validation mean residual was 0.522 cells; the largest combined calibration/validation standardized residual was 2.679. All validation trajectories crossed all three scenario boundaries by 360 months.
 
 Under full-trajectory mean matching, the 500-cells/mm² median first-passage time varies by only 0.57 months across beta, but the p10–p90 width increases from 29.24 months at beta=-1 to 48.59 months at beta=+1.5. The corresponding width increases are 69.3% for the 700 boundary and 64.4% for the 400 boundary. See ../results/full_trajectory_mean_matching.md for the complete tables, CDF comparisons, baseline schedules, reproducible commands, and uncertainty qualifications.
 

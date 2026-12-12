@@ -105,3 +105,32 @@ def test_empirical_clock_collapses_mean_plateaus_monotonically():
     mapped = clock.operational_time(np.array([0.0, -np.log(0.8) / 0.1, 5.0]))
     assert np.all(np.diff(mapped) >= 0.0)
     assert mapped[1] == 2.0
+
+def test_plateau_inverse_interpolates_original_segments():
+    s = np.arange(5.0)
+    m = np.array([10., 8., 8., 4., 0.])
+    clock = MeanMatchedClock(s, m, 10., .1)
+    targets = np.array([9.5, 9., 8., 7., 6., 4., 1.])
+    times = -np.log(targets / 10.) / .1
+    mapped = clock.operational_time(times)
+    assert np.allclose(clock.mean_at_operational_time(mapped), targets, atol=1e-12)
+    assert np.allclose(mapped, [.25, .5, 2., 2.25, 2.5, 3., 3.75])
+    assert np.all(np.diff(mapped) >= 0)
+
+
+def test_initial_and_terminal_plateaus_preserve_anchor_and_mean():
+    clock = MeanMatchedClock(np.arange(6.), np.array([10., 10., 8., 4., 4., 4.]), 10., .1)
+    assert clock.operational_time(0.) == 0.
+    targets = np.array([9., 6., 4.])
+    t = -np.log(targets / 10.) / .1
+    mapped = clock.operational_time(t)
+    assert np.allclose(clock.mean_at_operational_time(mapped), targets, atol=1e-12)
+    assert np.allclose(mapped, [1.5, 2.5, 5.])
+
+
+def test_dense_plateau_curve_roundtrip_mean():
+    clock = MeanMatchedClock(np.arange(7.), np.array([10., 9., 9., 6., 6., 2., 0.]), 10., .1)
+    times = np.linspace(0., 40., 1001)
+    mapped = clock.operational_time(times)
+    assert np.all(np.diff(mapped) >= 0)
+    assert np.allclose(clock.mean_at_operational_time(mapped), clock.target_mean(times), atol=1e-12)

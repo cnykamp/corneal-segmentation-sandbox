@@ -9,7 +9,7 @@ This is a model-comparison calibration, not a fit to patient-level data.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 import math
 
 import numpy as np
@@ -32,17 +32,18 @@ class MeanMatchedClock:
     reference_hazard_per_month:
         Hazard mu in the target curve m_*(t) = initial_mean * exp(-mu*t).
 
-    Flat empirical sections are retained for the forward curve but collapsed
-    for inversion. At a flat section the latest operational time is selected,
-    preserving a nondecreasing clock.
+    Invert the original piecewise-linear mean curve segment by segment.
+    At an exact interior plateau level choose its right endpoint; at calendar
+    time zero preserve the initial operational time zero. A plateau can
+    therefore induce a jump in the empirical inverse, unlike the strictly
+    decreasing population mean curve. Rate estimates are grid diagnostics,
+    not derivatives at such jumps.
     """
 
     operational_times: np.ndarray
     mean_counts: np.ndarray
     initial_mean: float
     reference_hazard_per_month: float
-    _inverse_mean: np.ndarray = field(init=False, repr=False)
-    _inverse_time: np.ndarray = field(init=False, repr=False)
 
     def __post_init__(self) -> None:
         s = np.asarray(self.operational_times, dtype=float).copy()
@@ -62,23 +63,17 @@ class MeanMatchedClock:
         if not math.isclose(float(m[0]), float(self.initial_mean), rel_tol=1e-6, abs_tol=1e-6):
             raise ValueError("mean_counts[0] must equal initial_mean.")
         m[0] = float(self.initial_mean)
-
-        # np.interp requires a strictly increasing inverse abscissa. Reversing
-        # the decreasing mean curve makes it increasing; collapse plateaus by
-        # keeping their first reversed occurrence (largest operational time).
-        inverse_mean = m[::-1]
-        inverse_time = s[::-1]
-        keep = np.ones(inverse_mean.size, dtype=bool)
-        keep[1:] = np.diff(inverse_mean) > 1e-12
-        inverse_mean = inverse_mean[keep]
-        inverse_time = inverse_time[keep]
-        if inverse_mean.size < 2:
+        s[0] = 0.0
+        if np.any(np.diff(m) > 1e-8):
+            raise ValueError("Initial mean normalization must preserve monotonicity.")
+        # Remove only roundoff-sized upward excursions / negative counts
+        # admitted by the validation tolerances above.
+        m = np.minimum.accumulate(np.maximum(m, 0.0))
+        if m[-1] >= m[0]:
             raise ValueError("The sampled mean curve must decrease at least once.")
 
         self.operational_times = s
         self.mean_counts = m
-        self._inverse_mean = inverse_mean
-        self._inverse_time = inverse_time
 
     @property
     def max_operational_time(self) -> float:
@@ -100,13 +95,25 @@ class MeanMatchedClock:
         """Return s_beta(t) such that the calibrated mean equals the target."""
         target = np.asarray(self.target_mean(calendar_times), dtype=float)
         tolerance = max(1e-9, self.initial_mean * 1e-10)
-        if np.any(target > self._inverse_mean[-1] + tolerance):
+        if np.any(target > self.mean_counts[0] + tolerance):
             raise ValueError("Target mean exceeds the initial mean.")
-        if np.any(target < self._inverse_mean[0] - tolerance):
+        if np.any(target < self.mean_counts[-1] - tolerance):
             raise ValueError(
                 "Target mean is below the sampled calibration range; extend s_max."
             )
-        result = np.interp(target, self._inverse_mean, self._inverse_time)
+        m = self.mean_counts
+        s = self.operational_times
+        target = np.clip(target, m[-1], m[0])
+        # Find the last point with mean >= target. For a strict intermediate
+        # target, interpolate between its two *original* adjacent samples.
+        # At a plateau level, side="right" gives the plateau's right endpoint.
+        i = np.searchsorted(-m, -target, side="right") - 1
+        j = np.minimum(i + 1, len(m) - 1)
+        denom = m[i] - m[j]
+        fraction = np.divide(m[i] - target, denom,
+                             out=np.zeros_like(target), where=denom > 0)
+        result = s[i] + fraction * (s[j] - s[i])
+        result = np.where(np.asarray(calendar_times) == 0, 0.0, result)
         return float(result) if np.ndim(result) == 0 else result
 
     def mean_at_operational_time(self, operational_times):

@@ -54,4 +54,4 @@ The editable PowerPoint and PDF are delivered separately in ChatGPT; this reposi
 
 ## Reproduction
 
-Install dependencies from requirements.txt, then run scripts/run_experiments.py or scripts/run_full_trajectory_mean_matching.py and execute pytest -q (26 tests currently pass). Do not include raw patient or microscopy files in Git.
+Install dependencies from requirements.txt, then run scripts/run_experiments.py or scripts/run_full_trajectory_mean_matching.py and execute pytest -q (29 tests currently pass). Do not include raw patient or microscopy files in Git.
