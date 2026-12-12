@@ -1,0 +1,141 @@
+{
+  "method": "Exact finite-state CTMC matrix exponential via sparse expm_multiply; no Monte Carlo.",
+  "initial_survival_probability": 0.789,
+  "reference_hazard_per_month": 0.0064,
+  "betas": [
+    -1.0,
+    0.0,
+    0.75,
+    1.5
+  ],
+  "calendar_times_months": [
+    0.0,
+    1.0,
+    60.0,
+    180.0,
+    360.0
+  ],
+  "graphs": [
+    {
+      "graph": "path6",
+      "n": 6,
+      "degrees": [
+        1,
+        2,
+        2,
+        2,
+        2,
+        1
+      ],
+      "vertex_transitive": false,
+      "state_count": 64
+    },
+    {
+      "graph": "cycle6",
+      "n": 6,
+      "degrees": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "vertex_transitive": true,
+      "state_count": 64
+    },
+    {
+      "graph": "star6",
+      "n": 6,
+      "degrees": [
+        5,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "vertex_transitive": false,
+      "state_count": 64
+    },
+    {
+      "graph": "complete6",
+      "n": 6,
+      "degrees": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "vertex_transitive": true,
+      "state_count": 64
+    },
+    {
+      "graph": "cycle_chord6",
+      "n": 6,
+      "degrees": [
+        3,
+        2,
+        2,
+        3,
+        2,
+        2
+      ],
+      "vertex_transitive": false,
+      "state_count": 64
+    },
+    {
+      "graph": "hex_torus3x3",
+      "n": 9,
+      "degrees": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "vertex_transitive": true,
+      "state_count": 512
+    }
+  ],
+  "checks": {
+    "factorial_moment_bounds": true,
+    "exact_mean_match": true,
+    "pairwise_covariance_nonnegative_for_nonnegative_beta": true,
+    "vertex_transitive_equal_marginals": true,
+    "vertex_transitive_variance_bound": true,
+    "vertex_transitive_endpoint_bounds": true
+  },
+  "all_checks_passed": true,
+  "interior_threshold_sign_change": [
+    {
+      "graph": "cycle6",
+      "n": 6,
+      "vertex_transitive": true,
+      "beta": 1.5,
+      "calendar_months": 1.0,
+      "threshold_count": 1,
+      "cdf_interacting": 0.0026503040319759788,
+      "cdf_independent": 0.0023150245048947733,
+      "cdf_difference": 0.00033527952708120546
+    },
+    {
+      "graph": "cycle6",
+      "n": 6,
+      "vertex_transitive": true,
+      "beta": 1.5,
+      "calendar_months": 360.0,
+      "threshold_count": 1,
+      "cdf_interacting": 0.8704568151801885,
+      "cdf_independent": 0.9247868796694398,
+      "cdf_difference": -0.05433006448925137
+    }
+  ],
+  "interpretation": "Theorem A bounds were checked for all graph families and beta values. For beta>=0, pairwise association was checked numerically; on the vertex-transitive cycle, complete graph, and triangular torus, the variance and endpoint inequalities were checked. The interior CDF sign change demonstrates why Theorem B does not order intermediate thresholds."
+}
