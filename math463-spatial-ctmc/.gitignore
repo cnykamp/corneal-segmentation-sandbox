@@ -1,0 +1,9 @@
+# Local source data and large trajectory-level bootstrap inputs are reproducible from scripts/manifests.
+data/raw/
+data/manifests/osf_75kmu_inventory.json
+results/uncertainty_nested_bootstrap/runs/
+results/uncertainty_nested_bootstrap/raw/
+__pycache__/
+.pytest_cache/
+.venv/
+*.pyc

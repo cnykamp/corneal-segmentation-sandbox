@@ -1,0 +1,45 @@
+{
+  "source": "OSF 75KMU, DOI 10.17605/OSF.IO/75KMU",
+  "paper": "Prada et al., Cornea 2024, DOI 10.1097/ICO.0000000000003460",
+  "analysis_unit": "eye-region median across repeated image captures",
+  "cluster_unit": "pseudonymous patient identifier",
+  "regions": [
+    "central",
+    "inferior",
+    "nasal",
+    "superior",
+    "temporal"
+  ],
+  "metrics": [
+    "eecd",
+    "hex",
+    "cv",
+    "gar"
+  ],
+  "raw_image_rows": 1352,
+  "eye_region_records": 337,
+  "unique_patient_codes": 41,
+  "unique_patient_eye_pairs": 76,
+  "bootstrap_replicates": 2000,
+  "bootstrap_seed": 2026121501,
+  "source_file_sha256": {
+    "ai_parameters_central.csv": "84a3ab8d4b81155babc11827f4ea9ce2eab4143aa1d10e5945641f8cbd441b72",
+    "microscopy_parameters_central.csv": "221f62289f7bec773353470c2f6d4805690ec8e21c43074fe41a679686dc46ec",
+    "ai_parameters_inferior.csv": "ffd4130c4111dc069cb3c1aaecff703bf90a7e0a5e7de8cb0a737ebc0810aabd",
+    "microscopy_parameters_inferior.csv": "6220c217252270aa7340bab2f09c707b1a7a0816224918f19181a70d2165b924",
+    "ai_parameters_nasal.csv": "7d1113a321da3780c9b561d42089adac620325075f49047f8bdf6afb11524b13",
+    "microscopy_parameters_nasal.csv": "8c0804e459a3e33127d1aaa092ecfad84d6b7f89e3680aebb48d71de10c99861",
+    "ai_parameters_superior.csv": "7752ada0f6cb524fef69e880bc37a15c1884739d95cbcbbb9373848b24dbea2d",
+    "microscopy_parameters_superior.csv": "eb976bd3ed147a244c352d7999957a87cd1299b7f5226a2e6a4fe0ddb56173b2",
+    "ai_parameters_temporal.csv": "d588328666b6db8693966234f5ae5f33d356a8b9fd28b43aa586c28c9bbf27a5",
+    "microscopy_parameters_temporal.csv": "cf1ebb4b842257fef5ba6e1487edd824966f00e95b07879d3fc7660d2af6aaa6"
+  },
+  "important_limitations": [
+    "The OSF node inventory contains tabular regional morphometric CSVs, not raw TIFF images or cell-centroid coordinates.",
+    "The data are cross-sectional FECD measurements, not longitudinal post-keratoplasty follow-up.",
+    "Patient fields are initials/pseudonymous codes; no patient-level records are exported.",
+    "The OSF README's description of HEX as six-or-more neighbours conflicts with the peer-reviewed method's definition as exactly six neighbours; the latter is used.",
+    "OSF CSV row counts are 19 lower than the published article's image-count table, while central eye count matches and three peripheral regions each have one fewer eye; this version discrepancy is preserved rather than imputed.",
+    "The published AI measurements and microscope measurements are not interchangeable ground truth."
+  ]
+}

@@ -52,3 +52,27 @@ def test_reject_mixed_or_duplicate_slots():
         with pytest.raises(ValueError):validate_two_slot_metadata([a,invalid])
     with pytest.raises(ValueError):
         validate_two_slot_metadata([dict(a,seed_plan_sha256="bad"),dict(b,seed_plan_sha256="bad")])
+
+def test_eight_slot_plan_is_globally_unique_and_validated():
+    from corneal_ctmc.seed_plan import validate_planned_run_metadata
+    betas=[-1,-.5,0,.5,1,1.5]
+    plan,digest=build_seed_plan(2026121501,betas,7,11,slots=8)
+    flat=np.concatenate(list(plan.values())).ravel()
+    assert len(flat)==8*(5*7+6*11)*2
+    assert len(np.unique(flat))==len(flat)
+    meta=[]
+    for slot in range(8):
+        meta.append(dict(seed_allocation="shared_without_replacement_PCG64",
+            seed_plan_slot=slot,seed_plan_slots=8,seed_plan_master=2026121501,
+            seed_plan_sha256=digest,numpy_version=np.__version__,betas=betas,
+            calibration_replicates_per_interacting_beta=7,
+            validation_replicates_per_beta=11,n_cells=600,threshold_counts=[157,112,90],
+            threshold_densities_cells_per_mm2=[700,500,400],
+            calendar_observation_times_months=[0,6,12],operational_time_grid={"minimum":0,"maximum":12,"points":1201},
+            early_postoperative_loss_fraction=.211,reference_hazard_per_month=.0064,
+            initial_mean_cells=600*.789,seed=slot+10))
+    assert validate_planned_run_metadata(meta)==digest
+    with pytest.raises(ValueError):validate_planned_run_metadata(meta[:-1])
+    with pytest.raises(ValueError):validate_planned_run_metadata(meta+[meta[0]])
+    bad=[dict(x) for x in meta];bad[3]["seed_plan_sha256"]="bad"
+    with pytest.raises(ValueError):validate_planned_run_metadata(bad)

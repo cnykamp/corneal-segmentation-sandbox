@@ -1,0 +1,15 @@
+{
+  "experiment_slots": 8,
+  "seed_plan_master": 2026121501,
+  "seed_plan_sha256": "4bad0822283eba4305be5911037182bfd4d03c4841ef4284ee0edb8c22cd5277",
+  "calibration_replicates_per_run": 2500,
+  "validation_replicates_per_run": 5000,
+  "bootstrap_replicates_per_mode": 500,
+  "bootstrap_seed": 2026121502,
+  "mu_values": [
+    0.0064
+  ],
+  "reference_mu": 0.0064,
+  "method": "Hierarchical bootstrap: resample run slots, then resample whole calibration and/or validation trajectories within each selected slot. Recompute initial-count ratio normalization and inverse-mean clock in every calibration bootstrap.",
+  "limitation": "Bootstrap CIs quantify Monte Carlo and calibration-sample uncertainty conditional on the model, graph, early-loss fraction, interaction values, and chosen reference-rate values; they are not clinical population CIs."
+}

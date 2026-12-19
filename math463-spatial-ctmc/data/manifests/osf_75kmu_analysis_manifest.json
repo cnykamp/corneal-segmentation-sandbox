@@ -1,0 +1,77 @@
+{
+  "source": "OSF 75KMU",
+  "doi": "10.17605/OSF.IO/75KMU",
+  "corresponding_article_doi": "10.1097/ICO.0000000000003460",
+  "retrieved_utc_date": "2026-12-12",
+  "osf_node_public": true,
+  "explicit_osf_license": null,
+  "files": [
+    {
+      "name": "ai_parameters_central.csv",
+      "bytes": 19427,
+      "rows": 308,
+      "sha256": "84a3ab8d4b81155babc11827f4ea9ce2eab4143aa1d10e5945641f8cbd441b72"
+    },
+    {
+      "name": "ai_parameters_inferior.csv",
+      "bytes": 18523,
+      "rows": 292,
+      "sha256": "ffd4130c4111dc069cb3c1aaecff703bf90a7e0a5e7de8cb0a737ebc0810aabd"
+    },
+    {
+      "name": "ai_parameters_nasal.csv",
+      "bytes": 15771,
+      "rows": 250,
+      "sha256": "7d1113a321da3780c9b561d42089adac620325075f49047f8bdf6afb11524b13"
+    },
+    {
+      "name": "ai_parameters_superior.csv",
+      "bytes": 12913,
+      "rows": 206,
+      "sha256": "7752ada0f6cb524fef69e880bc37a15c1884739d95cbcbbb9373848b24dbea2d"
+    },
+    {
+      "name": "ai_parameters_temporal.csv",
+      "bytes": 18697,
+      "rows": 296,
+      "sha256": "d588328666b6db8693966234f5ae5f33d356a8b9fd28b43aa586c28c9bbf27a5"
+    },
+    {
+      "name": "microscopy_parameters_central.csv",
+      "bytes": 11522,
+      "rows": 308,
+      "sha256": "221f62289f7bec773353470c2f6d4805690ec8e21c43074fe41a679686dc46ec"
+    },
+    {
+      "name": "microscopy_parameters_inferior.csv",
+      "bytes": 11009,
+      "rows": 292,
+      "sha256": "6220c217252270aa7340bab2f09c707b1a7a0816224918f19181a70d2165b924"
+    },
+    {
+      "name": "microscopy_parameters_nasal.csv",
+      "bytes": 9360,
+      "rows": 250,
+      "sha256": "8c0804e459a3e33127d1aaa092ecfad84d6b7f89e3680aebb48d71de10c99861"
+    },
+    {
+      "name": "microscopy_parameters_superior.csv",
+      "bytes": 7714,
+      "rows": 206,
+      "sha256": "eb976bd3ed147a244c352d7999957a87cd1299b7f5226a2e6a4fe0ddb56173b2"
+    },
+    {
+      "name": "microscopy_parameters_temporal.csv",
+      "bytes": 11166,
+      "rows": 296,
+      "sha256": "cf1ebb4b842257fef5ba6e1487edd824966f00e95b07879d3fc7660d2af6aaa6"
+    }
+  ],
+  "analysis_population": {
+    "patient_codes": 41,
+    "eyes": 76,
+    "regional_image_rows": 1352
+  },
+  "raw_files_not_committed": true,
+  "caveat": "Current OSF CSV counts are 19 below published article image-count table; see data/public_dataset_card.md."
+}

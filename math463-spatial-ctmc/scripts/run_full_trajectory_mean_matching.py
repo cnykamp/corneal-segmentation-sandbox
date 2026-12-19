@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import math
 import sys
@@ -66,15 +67,22 @@ def main():
     parser.add_argument("--s-grid-points", type=int, default=1201)
     parser.add_argument("--seed", type=int, default=20261212)
     parser.add_argument("--seed-plan-master", type=int, default=2026121401)
-    parser.add_argument("--seed-plan-slot", type=int, choices=(0,1), default=None)
+    parser.add_argument("--seed-plan-slot", type=int, default=None)
+    parser.add_argument("--seed-plan-slots", type=int, default=8)
+    parser.add_argument("--save-bootstrap-inputs", action="store_true",
+                        help="Save trajectory-level calibration counts and validation passage times.")
     parser.add_argument("--legacy-seeds", action="store_true")
     args = parser.parse_args()
     if args.output_dir is None:
         parser.error("Specify --output-dir explicitly to preserve archived runs")
     if Path(args.output_dir).exists() and any(Path(args.output_dir).iterdir()):
         parser.error("Output directory must be empty to avoid overwriting research evidence")
+    if args.seed_plan_slots < 2:
+        parser.error("--seed-plan-slots must be at least 2")
+    if args.seed_plan_slot is not None and not (0 <= args.seed_plan_slot < args.seed_plan_slots):
+        parser.error("--seed-plan-slot must lie in [0, seed-plan-slots)")
     if args.legacy_seeds == (args.seed_plan_slot is not None):
-        parser.error("Choose exactly one: --seed-plan-slot {0,1} or --legacy-seeds")
+        parser.error("Choose exactly one: --seed-plan-slot or --legacy-seeds")
 
     if args.calibration_replicates < 2 or args.validation_replicates < 2:
         raise ValueError("Use at least two calibration and validation replicates.")
@@ -93,7 +101,7 @@ def main():
     betas = [float(value) for value in cfg["interaction_betas"]]
     plan, plan_hash = (None,None) if args.legacy_seeds else build_seed_plan(
         args.seed_plan_master, betas, args.calibration_replicates,
-        args.validation_replicates)
+        args.validation_replicates, slots=args.seed_plan_slots)
     def planned(k, role):
         return None if plan is None else plan[args.seed_plan_slot,k,role]
     threshold_density = [
@@ -126,8 +134,10 @@ def main():
     passage_summary_rows = []
     calibration_rows = []
     hazard_rows = []
+    bootstrap_inputs = {}
     dense_calendar = np.linspace(0.0, float(calendar_times[-1]), 361)
     for beta_index, beta in enumerate(betas):
+        calibration_counts_for_bootstrap = None
         if beta == 0.0:
             # The independent reference curve is known exactly, so no
             # calibration Monte Carlo is needed for this control.
@@ -148,6 +158,7 @@ def main():
                 seed=int(args.seed + 100000 + 10000 * beta_index),
                 seed_pairs=planned(beta_index,"cal"),
             )
+            calibration_counts_for_bootstrap = calibration_counts
             calibration_mean = np.mean(calibration_counts, axis=0)
             if calibration_mean[0] <= 0.0:
                 raise ArithmeticError("Calibration sample has zero initial survivors.")
@@ -200,6 +211,13 @@ def main():
             seed=int(args.seed + 200000 + 10000 * beta_index),
             seed_pairs=planned(beta_index,"val"),
         )
+        if args.save_bootstrap_inputs:
+            beta_tag = f"{beta:+.1f}".replace("+", "p").replace("-", "m").replace(".", "_")
+            bootstrap_inputs[f"validation_tau_{beta_tag}"] = np.asarray(validation_taus, dtype=np.float64)
+            if calibration_counts_for_bootstrap is not None:
+                bootstrap_inputs[f"calibration_counts_{beta_tag}"] = np.rint(
+                    calibration_counts_for_bootstrap
+                ).astype(np.uint16)
         validation_mean = np.mean(validation_counts, axis=0)
         validation_se = np.std(validation_counts, axis=0, ddof=1) / math.sqrt(
             args.validation_replicates
@@ -317,6 +335,13 @@ def main():
                 }
             )
 
+    bootstrap_inputs_path = None
+    bootstrap_inputs_sha256 = None
+    if args.save_bootstrap_inputs:
+        bootstrap_inputs_path = output_dir / "bootstrap_inputs.npz"
+        np.savez_compressed(bootstrap_inputs_path, **bootstrap_inputs)
+        bootstrap_inputs_sha256 = hashlib.sha256(bootstrap_inputs_path.read_bytes()).hexdigest()
+
     write_csv(output_dir / "mean_match_validation.csv", mean_rows)
     write_csv(output_dir / "first_passage_cdf.csv", passage_rows)
     write_csv(output_dir / "first_passage_summary.csv", passage_summary_rows)
@@ -348,7 +373,11 @@ def main():
         "seed_allocation": "legacy_with_replacement" if plan is None else "shared_without_replacement_PCG64",
         "seed_plan_master": None if plan is None else args.seed_plan_master,
         "seed_plan_slot": args.seed_plan_slot,
+        "seed_plan_slots": None if args.legacy_seeds else int(args.seed_plan_slots),
         "seed_plan_sha256": plan_hash,
+        "bootstrap_inputs_saved": bool(args.save_bootstrap_inputs),
+        "bootstrap_inputs_file": None if bootstrap_inputs_path is None else bootstrap_inputs_path.name,
+        "bootstrap_inputs_sha256": bootstrap_inputs_sha256,
         "numpy_version": np.__version__,
         "calibration_method": (
             "Independent unit-baseline CTMC sample; empirical mean curve normalized "

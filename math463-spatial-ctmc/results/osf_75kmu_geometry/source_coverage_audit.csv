@@ -1,0 +1,6 @@
+region,image_rows_in_osf_csv,published_table_image_count,difference_rows_vs_published,eye_region_records,published_eye_count,difference_eyes_vs_published,patients
+central,308,312,-4,76,76,0,41
+inferior,292,296,-4,73,74,-1,41
+nasal,250,253,-3,62,63,-1,36
+superior,206,210,-4,52,53,-1,29
+temporal,296,300,-4,74,74,0,41

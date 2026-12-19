@@ -1,59 +1,65 @@
-# Primary public dataset — OSF 75KMU corneal endothelium collection
+# Public corneal endothelial morphometry source — OSF 75KMU
 
-## Source and publications
+## Verified source identity
 
-**OSF project:** New classification of specular microscopy images of the corneal endothelium in Fuchs dystrophy through artificial intelligence techniques  
-Repository: https://osf.io/75kmu/  
-DOI: https://doi.org/10.17605/OSF.IO/75KMU
+- OSF project: **Data and Code for Assessing Fuchs' Corneal Endothelial Dystrophy Using Artificial Intelligence-Derived Morphometric Parameters From Specular Microscopy Images**.
+- Repository: https://osf.io/75kmu/
+- DOI: 10.17605/OSF.IO/75KMU
+- Closely corresponding peer-reviewed article: Prada et al., *Cornea* (2024), DOI 10.1097/ICO.0000000000003460.
+- The article reports 52 patients/104 eyes recruited and 76 eyes retained after image-quality exclusions. The deposited CSVs contain 41 pseudonymous patient codes and 76 analyzed eyes.
 
-Dataset description:
-- Sanchez S, Vallez N, Bueno G, Marrugo AG. Data augmentation via warping transforms for modeling natural variability in the corneal endothelium enhances semi-supervised segmentation. PLoS ONE. 2024;19(11):e0311849. DOI: 10.1371/journal.pone.0311849.
-- Sierra JS, Pineda J, Rueda D, et al. Corneal endothelium assessment in specular microscopy images with Fuchs' dystrophy via deep regression of signed distance maps. Biomedical Optics Express. 2022;14(1):335–351. DOI: 10.1364/BOE.477495.
+## What was actually available in the OSF node
 
-## Literature-reported contents
+An API inventory on 12 December 2026 returned 18 files (6,094,304 bytes). The node contains:
+- Five AI-derived regional parameter CSVs: central, inferior, nasal, superior, temporal.
+- Five corresponding built-in specular-microscope parameter CSVs.
+- README and analysis notebooks/exports.
 
-The papers describe 90 in-vivo specular microscopy images from 66 patients, including 42 healthy-cornea images and 48 dystrophic-cornea images. The images are 640 × 480 two-channel TIFFs acquired using a Topcon SP-3000P microscope. The 2024 paper reports 271 expert-labelled 96 × 96 patches and 1,719 unlabelled patches. The dataset is split by patient, with 57 training, 10 validation, and 23 test images reported in the related 2022 work.
+**The current OSF inventory contains no TIFF images, cell-centroid coordinates, or instance-segmentation masks.** The 90-image/66-patient TIFF cohort described in Sierra et al. (2022) is discussed in the related literature, but those image files are not present in the current 75KMU inventory. Consequently, this project cannot reconstruct patient-specific adjacency graphs from the current OSF deposit.
 
-The related acquisition paper reports a 0.25 × 0.5 mm image field. This offers a route to physical density calibration, but field geometry, pixel calibration, and the actual segmented ROI must be confirmed for each downloaded file before converting counts into cells/mm².
+The ten CSV files and README were downloaded locally and SHA-256 checked. The consent-form PDF was not downloaded because it is unnecessary for this analysis. Raw source files are excluded from Git; only code, source hashes, and aggregate results are versioned.
 
-## Why this is the primary source
+## Deposited CSV structure and version discrepancy
 
-This collection has stronger scientific provenance than a standalone image repository: it is tied to peer-reviewed work, includes healthy and dystrophic corneas, reports patient-level separation, and provides expert-labelled patches that can be used to audit segmentation quality. The full two-channel TIFFs contain the endothelial image and an initial CellCount segmentation. That initial segmentation is not ground truth: the related paper reports errors, including guttae being misclassified as cells. Expert-labelled patches and curated masks must therefore be used for quality control.
+Each AI-derived row is an image-level measurement with the fields:
+patient, eye, image, krachmer, ncell, hex, cv, eecd, gar.
+The paired microscope file contains #cell, cell_area, cell_density, and conversion_factor.
 
-## What it can support
+The deposited CSV row counts are:
+| Region | CSV image rows | Published article table | Difference |
+|---|---:|---:|---:|
+| Central | 308 | 312 | −4 |
+| Inferior | 292 | 296 | −4 |
+| Nasal | 250 | 253 | −3 |
+| Superior | 206 | 210 | −4 |
+| Temporal | 296 | 300 | −4 |
+| **Total** | **1,352** | **1,371** | **−19** |
 
-- Constructing real cell-centroid and neighborhood graphs from in-vivo endothelial microscopy.
-- Comparing graph topology and morphometry across healthy and dystrophic image groups.
-- Estimating image-level cell density and cell-area descriptors after verifying physical calibration and ROI.
-- Auditing initial CellCount segmentation against expert-labelled patches.
-- Testing CTMC sensitivity across real, irregular graph geometries.
+The central CSV represents all 76 analyzed eyes. The inferior, nasal, and superior CSVs each represent one fewer eye than the corresponding published table; temporal matches. These differences are preserved and disclosed. No missing image rows or eyes are imputed.
 
-## What it cannot establish by itself
+The article's methods define HEX as the percentage of cells with **exactly six neighbours** (hexagonal cells). The OSF README informally describes this as “six or more neighbours”; because that conflicts with the peer-reviewed formula, analyses use the article's exact-six definition and record the README discrepancy.
 
-- It is not a longitudinal follow-up dataset of individual cell-loss events.
-- Cross-sectional healthy/dystrophic labels do not identify the CTMC interaction coefficient β.
-- It does not establish a patient-specific time-to-failure distribution.
-- The 271 expert-labelled patches are not equivalent to 271 fully annotated 640 × 480 images.
-- Initial CellCount segmentation can contain errors, particularly in regions with guttae.
+## What this source supports
 
-The OSF project is publicly accessible and the papers describe the data as anonymized; a related paper states that the underlying data are available without restriction. The OSF project-specific license metadata was not independently verified in this run. Attribute the source and retain citations; do not redistribute raw files until OSF license terms are confirmed.
+- Cross-sectional associations between modified Krachmer FECD grade and AI-derived effective endothelial cell density (EECD), hexagonality (HEX), cell-area coefficient of variation (CV), and guttae area ratio (GAR).
+- Region-specific morphology summaries after collapsing repeated images to the median for each eye-region, as described in the article.
+- Patient-clustered uncertainty estimates that account for multiple eyes per patient.
+- A quantitative empirical check on how far actual FECD morphology departs from a perfectly six-neighbour lattice.
 
-## Reproducible acquisition and inspection
+## What this source does not support
 
-Inventory OSF storage without downloading:
+- It is cross-sectional FECD data, not longitudinal post-keratoplasty follow-up.
+- It cannot estimate the model's temporal interaction coefficient beta, cell-death intensity, or first-passage time.
+- It does not provide cell centroids, a full cell-neighbour degree distribution, or raw images in the current OSF node; HEX is one scalar summary, not a graph.
+- It does not validate the synthetic CTMC as a clinical prediction model.
+- The microscope's built-in cell-density output is a comparator, not a ground-truth reference; the article documents substantial overestimation in the presence of guttae.
 
-    python scripts/download_osf_dataset.py --inventory-only
+## Data handling and licensing
 
-Download after reviewing the inventory:
+The OSF API reports the node as public but does not expose a clear project-specific reuse license (the node metadata contains a copyright year without a named license). The published article states that the underlying data are available without restriction. We therefore use the public measurement files for attributed analysis, do not redistribute raw files, and do not export patient initials or row-level patient records into the repository.
 
-    python scripts/download_osf_dataset.py --download --max-total-gb 5
+## Correct interpretation for this project
 
-Inspect TIFF channels/pages:
+This dataset improves **morphological grounding**: it demonstrates that corneal endothelial mosaics in FECD have heterogeneous hexagonality, cell-size variation, density, and guttae burden that vary with clinical grade and corneal region. It supports testing whether conclusions from the regular degree-six lattice survive on irregular graph families.
 
-    python scripts/inspect_osf_tiffs.py
-
-The inspector does not assume channel order or treat the initial CellCount segmentation as ground truth. Finalize graph extraction only after the TIFF structure and expert-patch layout have been inspected.
-
-## Secondary source
-
-A separate GitHub repository, svdeepak99/U-Net_Segmentation-Cornea_Cells, contains 160 TIFF images and 160 paired semantic masks. It is retained as a secondary pipeline smoke-test source, not as the primary scientific cohort, because its patient/acquisition provenance and data-specific license scope are less clearly documented.
+It does **not** empirically validate the model's local interaction parameter or longitudinal loss mechanism. The current fixed hexagonal torus remains a mathematically convenient baseline. Any graph family calibrated to HEX or CV from these CSVs must be labelled *synthetic morphology-informed*, not an image-derived patient graph.

@@ -1,0 +1,13 @@
+{
+  "n_eyes": 76,
+  "n_patients": 41,
+  "mean_ai_eecd": 1304.4043515641445,
+  "sd_ai_eecd": 484.64263298998225,
+  "mean_microscope_density": 2171.975065789474,
+  "sd_microscope_density": 443.78810554549824,
+  "mean_difference_ai_minus_microscope": -867.570714225329,
+  "difference_cluster_bootstrap_95_lower": -1005.9670306131251,
+  "difference_cluster_bootstrap_95_upper": -727.1996577076335,
+  "limits_of_agreement_lower": -1874.282605120497,
+  "limits_of_agreement_upper": 139.14117666983907
+}
